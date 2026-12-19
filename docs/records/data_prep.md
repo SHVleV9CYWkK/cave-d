@@ -125,6 +125,31 @@ prereg.md §1.
 - Decision value: with the T1 utility matrix, all seven T asks obtained free of time cost gain
   +0.000 per query over not asking with the real judges, against +0.431 for a perfect identity judge.
   One remote 4-crop T ask costs about 0.10–0.15 in time at λ = 0.05.
+- Fusing probabilities instead of answers (dev only, exploratory, 2026-12-16; not adopted). The
+  registered observation model turns each T judgment into a yes/no answer before fusion. A variant
+  kept the judge's probability of "yes", P(yes), and used a structured soft likelihood per camera:
+
+  $$L(z) = (1 - q_c) + q_c \cdot \frac{1}{|C_z|} \sum_{i \in C_z} \frac{f_1(p_i)}{f_0(p_i)}, \qquad L(\text{absent}) = 1,$$
+
+  where $C_z$ is the set of the camera's candidates in zone $z$, $p_i$ is the P(yes) of candidate $i$,
+  $f_1$ and $f_0$ are the densities of P(yes) for target and non-target crops (logit histograms fitted
+  on train, per model), and $q_c$ is the train rate at which the target is among the camera's
+  candidates. Its fitted tempering exponent $\alpha$ was 1.15, so the model is roughly calibrated.
+  With all seven T asks obtained free of time cost (T1 utility matrix):
+
+  | Evidence | Gain per query over not asking | Dev log posterior of the truth | Zone accuracy |
+  |---|---|---|---|
+  | Registered model (yes/no answers, $\alpha$ = 0.2) | +0.000 | −2.180 | 27.8 % |
+  | Structured soft likelihood (P(yes), $\alpha$ = 1.15) | +0.012 | −1.982 | 35.5 % |
+  | Perfect identity judge, same retrieval (ceiling) | +0.431 | −0.620 | 88.5 % |
+
+  The prior alone gives a log posterior of −2.210 and a zone accuracy of 25.0 %. (The log-posterior
+  and accuracy columns come from a comparison with the tempering exponent cross-fitted over two halves
+  of the dev clusters, so the registered row's exponent there is 0.15.) Using probabilities helps a
+  little, but the gain stays far below the ceiling and below the time cost of a single remote ask, so
+  the conclusion that asking does not pay with the real judges does not depend on fusing answers
+  rather than probabilities. The Evidence Banks store P(yes) for every judgment, so probability-based
+  fusion can be evaluated on the benchmark directly.
 - Judge quality needed (synthetic judge, unique-or-absent episodes): a single T ask pays at λ = 0.05
   only if the false-positive rate is about 0.02 or less; the best real judges had 0.27 (plain answer).
 - Screening of easier task variants (unique descriptions, coarser zones, two candidates per ask, a
