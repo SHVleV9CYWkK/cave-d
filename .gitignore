@@ -1,0 +1,25 @@
+# build products
+.build/
+device/.build/
+DerivedData/
+.swiftpm/
+**/xcuserdata/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# data/ holds downloaded datasets, rebuilt crops, model weights, device logs and results.
+# None of it is committed; the released data live on Hugging Face and Zenodo (see README).
+data/*
+!data/README.md
+*.safetensors
+
+# per-machine settings that identify the developer (bundle id, team id, device UDIDs)
+scripts/*.local.env
+device/App/Signing.xcconfig.local
+*.xcconfig.local
+
+.DS_Store

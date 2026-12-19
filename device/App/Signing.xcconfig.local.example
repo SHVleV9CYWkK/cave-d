@@ -1,0 +1,4 @@
+// Copy to Signing.xcconfig.local (git-ignored) and fill in. Never commit the local file:
+// a team id and a personal bundle id identify the developer.
+PRODUCT_BUNDLE_IDENTIFIER = com.yourname.cave.device
+DEVELOPMENT_TEAM = YOURTEAMID

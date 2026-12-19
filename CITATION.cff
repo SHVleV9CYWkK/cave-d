@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software or the CAVE-D data, please cite the paper listed under preferred-citation."
+title: "CAVE-D: A Benchmark for Decision-Aware Evidence Acquisition by Decentralized Agents on Heterogeneous Personal Devices"
+type: software
+version: 1.0.0
+license: MIT
+authors:
+  - family-names: "Bai"
+    given-names: "Jiahui"
+    affiliation: "School of Computer Technologies, RMIT University, Melbourne, VIC, Australia"
+repository-code: "https://github.com/SHVleV9CYWkK/cave-d"
+repository: "https://huggingface.co/datasets/Huey-Bai/cave-d"
+doi: "10.5281/zenodo.25407814"
+date-released: 2026-12-19
+preferred-citation:
+  type: generic
+  title: "CAVE-D: A Benchmark for Decision-Aware Evidence Acquisition by Decentralized Agents on Heterogeneous Personal Devices"
+  authors:
+    - family-names: "Bai"
+      given-names: "Jiahui"
+      affiliation: "School of Computer Technologies, RMIT University, Melbourne, VIC, Australia"
+    - family-names: "Dong"
+      given-names: "Hai"
+      affiliation: "School of Computer Technologies, RMIT University, Melbourne, VIC, Australia"
+    - family-names: "Qin"
+      given-names: "A. K."
+      affiliation: "School of Science, Computing and Emerging Technologies, Swinburne University of Technology, Hawthorn, VIC, Australia"
+    - family-names: "Ren"
+      given-names: "Pengkun"
+      affiliation: "School of Computer Technologies, RMIT University, Melbourne, VIC, Australia"

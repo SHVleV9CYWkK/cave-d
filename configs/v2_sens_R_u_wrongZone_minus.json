@@ -1,0 +1,177 @@
+{
+ "name": "v2_sens_R_u_wrongZone_minus",
+ "inputs": {
+  "episodes": "data/wildtrack/episodes.jsonl",
+  "bank": "data/wildtrack/replay_bank.jsonl",
+  "obs_model": "data/wildtrack/obs_model.json",
+  "testbed": "data/profiles/testbed.json",
+  "world": "data/wildtrack/world.json",
+  "cost_init": "data/profiles/cost_init.json"
+ },
+ "split": "test",
+ "mode": "isolated",
+ "lambdas": [
+  0.005,
+  0.01,
+  0.02,
+  0.05,
+  0.1,
+  0.2,
+  0.4,
+  0.8
+ ],
+ "mu": 0,
+ "tmax_s": [
+  5
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "policies": [
+  {
+   "name": "reference",
+   "kind": "reference",
+   "cost": "oracle",
+   "ref_budget": 3,
+   "ref_l": 6
+  },
+  {
+   "name": "caved",
+   "kind": "caved",
+   "cost": "state"
+  },
+  {
+   "name": "caved_restricted",
+   "kind": "caved",
+   "cost": "oracle",
+   "caved": {
+    "max_asks": 3,
+    "candidate_limit": 6,
+    "max_group": 2,
+    "softmax": false
+   }
+  },
+  {
+   "name": "caved_bytes",
+   "kind": "caved",
+   "cost": "bytes"
+  },
+  {
+   "name": "caved_tokens",
+   "kind": "caved",
+   "cost": "tokens"
+  },
+  {
+   "name": "caved_homog",
+   "kind": "caved",
+   "cost": "homog",
+   "homog_device": 0
+  },
+  {
+   "name": "caved_static",
+   "kind": "caved",
+   "cost": "static"
+  },
+  {
+   "name": "always_think",
+   "kind": "always_think",
+   "cost": "state"
+  },
+  {
+   "name": "always_show",
+   "kind": "always_show",
+   "cost": "state"
+  },
+  {
+   "name": "probe_topk",
+   "kind": "probe_topk",
+   "cost": "state",
+   "top_cams": 2
+  },
+  {
+   "name": "fastest",
+   "kind": "fastest",
+   "cost": "state"
+  },
+  {
+   "name": "local_only",
+   "kind": "local_only",
+   "cost": "state"
+  },
+  {
+   "name": "threshold",
+   "kind": "threshold",
+   "cost": "state",
+   "theta": 0.7
+  },
+  {
+   "name": "text",
+   "kind": "text",
+   "cost": "state"
+  },
+  {
+   "name": "caved_no_lookahead",
+   "kind": "caved",
+   "cost": "state",
+   "caved": {
+    "lookahead": false
+   }
+  },
+  {
+   "name": "caved_no_probe",
+   "kind": "caved",
+   "cost": "state",
+   "caved": {
+    "modes": [
+     "T",
+     "S"
+    ]
+   }
+  },
+  {
+   "name": "always_think_dl",
+   "kind": "always_think",
+   "cost": "state",
+   "deadline_aware": true
+  },
+  {
+   "name": "always_show_dl",
+   "kind": "always_show",
+   "cost": "state",
+   "deadline_aware": true
+  },
+  {
+   "name": "probe_topk_dl",
+   "kind": "probe_topk",
+   "cost": "state",
+   "top_cams": 2,
+   "deadline_aware": true
+  },
+  {
+   "name": "fastest_dl",
+   "kind": "fastest",
+   "cost": "state",
+   "deadline_aware": true
+  },
+  {
+   "name": "text_dl",
+   "kind": "text",
+   "cost": "state",
+   "deadline_aware": true
+  }
+ ],
+ "record_asks": true,
+ "utility": {
+  "hit": 1.0,
+  "wrongZone": -0.15,
+  "falseDispatch": -0.3,
+  "escalatePresent": 0.3,
+  "escalateAbsent": -0.2,
+  "miss": -1.0,
+  "correctReject": 0.0
+ }
+}

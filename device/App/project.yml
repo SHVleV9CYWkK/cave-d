@@ -1,0 +1,42 @@
+# XcodeGen spec for the multiplatform device app (iOS / iPadOS / macOS).
+#   brew install xcodegen && cd device/App && xcodegen generate
+# Signing: bundle id and team come from Signing.xcconfig, which includes the git-ignored
+# Signing.xcconfig.local (copy Signing.xcconfig.local.example). Never commit the local file.
+name: CaveApp
+options:
+  deploymentTarget: { iOS: "18.0", macOS: "15.0" }
+packages:
+  CaveDeviceLocal:
+    path: ..
+targets:
+  CaveApp:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: CaveApp
+        excludes: ["Info.plist", "*.entitlements"]
+    dependencies:
+      - package: CaveDeviceLocal
+        product: CaveDevice
+    configFiles:
+      Debug: Signing.xcconfig
+      Release: Signing.xcconfig
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: CaveApp/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: CAVE-D
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": CaveApp/CaveApp-iOS.entitlements
+    postBuildScripts:
+      - name: Stamp git commit
+        basedOnDependencyAnalysis: false
+        inputFiles: ["$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)"]   # run after Info.plist processing
+        script: |
+          PLIST="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+          COMMIT=$(git -C "${SRCROOT}" describe --always --dirty --abbrev=40 2>/dev/null || echo unknown)
+          /usr/libexec/PlistBuddy -c "Set :CaveGitCommit ${COMMIT}" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :CaveGitCommit string ${COMMIT}" "$PLIST"

@@ -1,0 +1,163 @@
+<!doctype html>
+<!-- Offline identity-attribute labelling page (docs/ANNOTATION.md).
+     Copied into each annotator packet by `cave_analysis labels packet`; reads manifest.js and
+     sheets/<pid>.jpg from its own folder. Progress is kept in the browser (localStorage) and
+     exported as identity_attrs_<annotator>.csv. No network access. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity labels</title>
+<style>
+  :root { --bg: #f6f6f4; --fg: #1d1d1f; --muted: #6b6b70; --line: #d6d6d2; --card: #ffffff; --accent: #2457c5; --ok: #2a8a3a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #18181a; --fg: #ececee; --muted: #9a9aa0; --line: #3a3a3e; --card: #232326; --accent: #7aa2ff; --ok: #5cc26f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.4 -apple-system, system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+           padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+  header .title { font-weight: 600; margin-right: 8px; }
+  header .spacer { flex: 1; }
+  button { font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+           padding: 5px 10px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  main { max-width: 1900px; margin: 0 auto; padding: 12px 16px 40px; }
+  .sheet { background: #000; border-radius: 6px; overflow-x: auto; }
+  .sheet img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+  .sheet img.big { width: auto; height: 560px; max-width: none; cursor: zoom-out; }
+  .pid { margin: 8px 0 4px; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .row .name { width: 70px; font-weight: 600; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px;
+        border: 1px solid rgba(127,127,127,.6); }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; width: 160px; }
+  .bar > div { height: 100%; background: var(--ok); }
+  .help { color: var(--muted); font-size: 12px; margin-top: 12px; }
+  .done { color: var(--ok); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <span class="title" id="title">Identity labels</span>
+  <span id="progress"></span><div class="bar"><div id="bar"></div></div>
+  <span class="spacer"></span>
+  <button id="prev">← Prev</button>
+  <button id="next">Next →</button>
+  <button id="nextTodo">Next unlabelled</button>
+  <label><input type="checkbox" id="auto" checked> auto-advance</label>
+  <button id="export">Export CSV</button>
+  <button id="importBtn">Import CSV</button>
+  <input type="file" id="importFile" accept=".csv,text/csv" hidden>
+</header>
+<main>
+  <div class="pid" id="pid"></div>
+  <div class="sheet"><img id="img" alt="contact sheet"></div>
+  <div id="rows"></div>
+  <p class="help">Keys: ← / → previous / next identity, N next unlabelled. Click the image to enlarge it.
+    "unknown" = cannot be decided from any of the views. Progress is saved in this browser;
+    export the CSV when you finish (and from time to time as a backup).</p>
+</main>
+<script src="manifest.js"></script>
+<script>
+"use strict";
+const M = (typeof MANIFEST !== "undefined") ? MANIFEST : null;
+if (!M) { document.body.textContent = "manifest.js not found next to this page."; throw new Error("no manifest"); }
+const ATTRS = Object.keys(M.attributes);
+const SWATCH = { black: "#111", white: "#fff", gray: "#888", red: "#d22", blue: "#2457c5", green: "#2a8a3a",
+                 yellow: "#f2d21b", brown: "#7a4a21", pink: "#f08cc0", purple: "#7b3fa0", orange: "#f08a1c", beige: "#d9c7a0" };
+const KEY = "cave-labels-" + M.dataset + "-" + M.annotator;
+let labels = {};
+try { labels = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { labels = {}; }
+let i = 0;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(labels)); } catch (e) {} };
+const complete = p => ATTRS.every(a => labels[p] && labels[p][a]);
+const firstTodo = from => {
+  for (let k = 0; k < M.pids.length; k++) { const j = (from + k) % M.pids.length; if (!complete(M.pids[j])) return j; }
+  return -1;
+};
+
+document.getElementById("title").textContent = M.dataset + " · annotator " + M.annotator;
+
+function render() {
+  const p = M.pids[i];
+  document.getElementById("img").src = "sheets/" + p + ".jpg";
+  const n = M.pids.filter(complete).length;
+  document.getElementById("pid").innerHTML = "identity <b>" + p + "</b> (" + (i + 1) + " / " + M.pids.length + ")" +
+    (complete(p) ? ' <span class="done">✓</span>' : "");
+  document.getElementById("progress").textContent = n + " / " + M.pids.length + " labelled";
+  document.getElementById("bar").style.width = (100 * n / M.pids.length) + "%";
+  const rows = document.getElementById("rows");
+  rows.textContent = "";
+  for (const a of ATTRS) {
+    const row = document.createElement("div"); row.className = "row";
+    const name = document.createElement("span"); name.className = "name"; name.textContent = a; row.appendChild(name);
+    for (const v of M.attributes[a].concat([M.unknown])) {
+      const b = document.createElement("button");
+      if (SWATCH[v]) { const s = document.createElement("span"); s.className = "sw"; s.style.background = SWATCH[v]; b.appendChild(s); }
+      b.appendChild(document.createTextNode(v));
+      if (labels[p] && labels[p][a] === v) b.className = "on";
+      b.onclick = () => set(p, a, v);
+      row.appendChild(b);
+    }
+    rows.appendChild(row);
+  }
+}
+
+function set(p, a, v) {
+  labels[p] = labels[p] || {};
+  labels[p][a] = v;
+  save();
+  render();
+  if (document.getElementById("auto").checked && complete(p)) {
+    setTimeout(() => { if (M.pids[i] === p && i < M.pids.length - 1) { i++; render(); } }, 250);
+  }
+}
+
+function go(d) { i = Math.max(0, Math.min(M.pids.length - 1, i + d)); render(); }
+document.getElementById("prev").onclick = () => go(-1);
+document.getElementById("next").onclick = () => go(1);
+document.getElementById("nextTodo").onclick = () => { const j = firstTodo(i + 1); if (j >= 0) { i = j; render(); } };
+document.getElementById("img").onclick = e => e.target.classList.toggle("big");
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") go(-1);
+  else if (e.key === "ArrowRight") go(1);
+  else if (e.key === "n" || e.key === "N") document.getElementById("nextTodo").click();
+});
+
+document.getElementById("export").onclick = () => {
+  const todo = M.pids.filter(p => !complete(p)).length;
+  if (todo && !confirm(todo + " identities are not complete; their empty fields count as unknown. Export anyway?")) return;
+  const lines = ["pid," + ATTRS.join(",")];
+  for (const p of M.pids) lines.push([p].concat(ATTRS.map(a => (labels[p] && labels[p][a]) || "")).join(","));
+  const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = M.csv; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+document.getElementById("importFile").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => {
+    const [head, ...body] = t.trim().split(/\r?\n/);
+    const cols = head.split(",");
+    let n = 0;
+    for (const line of body) {
+      const v = line.split(","); const p = Number(v[cols.indexOf("pid")]);
+      if (!M.pids.includes(p)) continue;
+      labels[p] = labels[p] || {};
+      for (const a of ATTRS) {
+        const x = (v[cols.indexOf(a)] || "").trim();
+        if (x && (M.attributes[a].includes(x) || x === M.unknown)) { labels[p][a] = x; n++; }
+      }
+    }
+    save(); render(); alert("Imported " + n + " values.");
+  });
+};
+
+const j = firstTodo(0); i = j >= 0 ? j : 0;
+render();
+</script>
+</body>
+</html>

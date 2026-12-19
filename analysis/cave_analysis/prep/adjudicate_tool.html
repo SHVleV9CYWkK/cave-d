@@ -1,0 +1,175 @@
+<!doctype html>
+<!-- Offline adjudication page for identity-attribute disagreements (docs/ANNOTATION.md).
+     Copied into the adjudication folder by `cave_analysis labels adjudicate`; reads manifest.js and
+     sheets/<pid>.jpg from its own folder. One page per identity with at least one disagreement.
+     The two annotators' values are both marked but not attributed, so the adjudicator does not
+     know who chose which. Progress is kept in the browser (localStorage) and exported as the
+     disagreements CSV with its "final" column filled, the input of `labels merge --adjudicated`.
+     No network access. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adjudication</title>
+<style>
+  :root { --bg: #f6f6f4; --fg: #1d1d1f; --muted: #6b6b70; --line: #d6d6d2; --card: #ffffff; --accent: #2457c5; --ok: #2a8a3a; --mark: #c77700; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #18181a; --fg: #ececee; --muted: #9a9aa0; --line: #3a3a3e; --card: #232326; --accent: #7aa2ff; --ok: #5cc26f; --mark: #f0a640; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.4 -apple-system, system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+           padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+  header .title { font-weight: 600; margin-right: 8px; }
+  header .spacer { flex: 1; }
+  button { font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+           padding: 5px 10px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.proposed { border: 2px dashed var(--mark); }
+  button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  main { max-width: 1900px; margin: 0 auto; padding: 12px 16px 40px; }
+  .sheet { background: #000; border-radius: 6px; overflow-x: auto; }
+  .sheet img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+  .sheet img.big { width: auto; height: 560px; max-width: none; cursor: zoom-out; }
+  .pid { margin: 8px 0 4px; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .row .name { width: 70px; font-weight: 600; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px;
+        border: 1px solid rgba(127,127,127,.6); }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; width: 160px; }
+  .bar > div { height: 100%; background: var(--ok); }
+  .help { color: var(--muted); font-size: 12px; margin-top: 12px; }
+  .done { color: var(--ok); font-weight: 600; }
+  .key { display: inline-block; border: 2px dashed var(--mark); border-radius: 4px; padding: 0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="title" id="title">Adjudication</span>
+  <span id="progress"></span><div class="bar"><div id="bar"></div></div>
+  <span class="spacer"></span>
+  <button id="prev">← Prev</button>
+  <button id="next">Next →</button>
+  <button id="nextTodo">Next open</button>
+  <label><input type="checkbox" id="auto" checked> auto-advance</label>
+  <button id="export">Export CSV</button>
+  <button id="importBtn">Import CSV</button>
+  <input type="file" id="importFile" accept=".csv,text/csv" hidden>
+</header>
+<main>
+  <div class="pid" id="pid"></div>
+  <div class="sheet"><img id="img" alt="contact sheet"></div>
+  <div id="rows"></div>
+  <p class="help">Only the attributes on which the two annotators disagree are shown. The values they chose
+    are marked <span class="key">like this</span> (who chose which is not shown); any other value can be chosen
+    if both are wrong. Apply the same rules as in labelling; "unknown" = cannot be decided from any of the views.
+    Keys: ← / → previous / next identity, N next open identity. Click the image to enlarge it.
+    Progress is saved in this browser; export the CSV when you finish.</p>
+</main>
+<script src="manifest.js"></script>
+<script>
+"use strict";
+const M = (typeof MANIFEST !== "undefined") ? MANIFEST : null;
+if (!M) { document.body.textContent = "manifest.js not found next to this page."; throw new Error("no manifest"); }
+const SWATCH = { black: "#111", white: "#fff", gray: "#888", red: "#d22", blue: "#2457c5", green: "#2a8a3a",
+                 yellow: "#f2d21b", brown: "#7a4a21", pink: "#f08cc0", purple: "#7b3fa0", orange: "#f08a1c", beige: "#d9c7a0" };
+const KEY = "cave-adjudication-" + M.dataset;
+const id = it => it.pid + "|" + it.attribute;
+const pids = [...new Set(M.items.map(it => it.pid))];
+const byPid = {};
+for (const it of M.items) (byPid[it.pid] = byPid[it.pid] || []).push(it);
+let final = {};
+try { final = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { final = {}; }
+let i = 0;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(final)); } catch (e) {} };
+const complete = p => byPid[p].every(it => final[id(it)]);
+const firstTodo = from => {
+  for (let k = 0; k < pids.length; k++) { const j = (from + k) % pids.length; if (!complete(pids[j])) return j; }
+  return -1;
+};
+
+document.getElementById("title").textContent = M.dataset + " · adjudication";
+
+function render() {
+  const p = pids[i];
+  document.getElementById("img").src = "sheets/" + p + ".jpg";
+  const n = M.items.filter(it => final[id(it)]).length;
+  document.getElementById("pid").innerHTML = "identity <b>" + p + "</b> (" + (i + 1) + " / " + pids.length + ")" +
+    (complete(p) ? ' <span class="done">✓</span>' : "");
+  document.getElementById("progress").textContent = n + " / " + M.items.length + " decided";
+  document.getElementById("bar").style.width = (100 * n / M.items.length) + "%";
+  const rows = document.getElementById("rows");
+  rows.textContent = "";
+  for (const it of byPid[p]) {
+    const row = document.createElement("div"); row.className = "row";
+    const name = document.createElement("span"); name.className = "name"; name.textContent = it.attribute; row.appendChild(name);
+    for (const v of M.attributes[it.attribute].concat([M.unknown])) {
+      const b = document.createElement("button");
+      if (SWATCH[v]) { const s = document.createElement("span"); s.className = "sw"; s.style.background = SWATCH[v]; b.appendChild(s); }
+      b.appendChild(document.createTextNode(v));
+      const cls = [];
+      if (v === it.a || v === it.b) cls.push("proposed");
+      if (final[id(it)] === v) cls.push("on");
+      b.className = cls.join(" ");
+      b.onclick = () => set(it, v);
+      row.appendChild(b);
+    }
+    rows.appendChild(row);
+  }
+}
+
+function set(it, v) {
+  final[id(it)] = v;
+  save();
+  render();
+  const p = it.pid;
+  if (document.getElementById("auto").checked && complete(p)) {
+    setTimeout(() => { if (pids[i] === p && i < pids.length - 1) { i++; render(); } }, 250);
+  }
+}
+
+function go(d) { i = Math.max(0, Math.min(pids.length - 1, i + d)); render(); }
+document.getElementById("prev").onclick = () => go(-1);
+document.getElementById("next").onclick = () => go(1);
+document.getElementById("nextTodo").onclick = () => { const j = firstTodo(i + 1); if (j >= 0) { i = j; render(); } };
+document.getElementById("img").onclick = e => e.target.classList.toggle("big");
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") go(-1);
+  else if (e.key === "ArrowRight") go(1);
+  else if (e.key === "n" || e.key === "N") document.getElementById("nextTodo").click();
+});
+
+document.getElementById("export").onclick = () => {
+  const todo = M.items.filter(it => !final[id(it)]).length;
+  if (todo && !confirm(todo + " disagreements are not decided; they become unknown in the merged labels. Export anyway?")) return;
+  const lines = ["pid,attribute,a,b,final"];
+  for (const it of M.items) lines.push([it.pid, it.attribute, it.a, it.b, final[id(it)] || ""].join(","));
+  const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = M.csv; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+document.getElementById("importFile").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => {
+    const [head, ...body] = t.trim().split(/\r?\n/);
+    const cols = head.split(",");
+    const known = new Set(M.items.map(id));
+    let n = 0;
+    for (const line of body) {
+      const v = line.split(",");
+      const it = { pid: Number(v[cols.indexOf("pid")]), attribute: v[cols.indexOf("attribute")] };
+      const x = (v[cols.indexOf("final")] || "").trim();
+      if (!known.has(id(it)) || !x) continue;
+      if (M.attributes[it.attribute].includes(x) || x === M.unknown) { final[id(it)] = x; n++; }
+    }
+    save(); render(); alert("Imported " + n + " values.");
+  });
+};
+
+const j = firstTodo(0); i = j >= 0 ? j : 0;
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+// Signing settings for CaveApp. The committed values are neutral placeholders.
+// Put your own values in Signing.xcconfig.local (git-ignored), for example:
+//   cp Signing.xcconfig.local.example Signing.xcconfig.local
+// Settings in the local file override the placeholders below.
+
+PRODUCT_BUNDLE_IDENTIFIER = org.example.cave.device
+DEVELOPMENT_TEAM =
+
+#include? "Signing.xcconfig.local"

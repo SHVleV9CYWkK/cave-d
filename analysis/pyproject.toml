@@ -1,0 +1,25 @@
+[project]
+name = "cave-analysis"
+version = "1.0.0"
+description = "Offline pipeline for the CAVE-D experiments (data preparation, observation models, calibration, statistics, reports)."
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+  "numpy>=2.0", "pandas>=2.2", "scipy>=1.13", "pyarrow>=16", "matplotlib>=3.9",
+  "opencv-python-headless>=4.10", "pillow>=10",
+]
+
+[project.optional-dependencies]
+embed = ["torch>=2.4", "open_clip_torch>=2.26"]
+stats = ["statsmodels>=0.14"]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["cave_analysis*"]
+
+[tool.setuptools.package-data]
+"cave_analysis.prep" = ["label_tool.html"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

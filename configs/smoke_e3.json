@@ -1,0 +1,89 @@
+{
+ "name": "smoke_e3",
+ "inputs": {
+  "episodes": "data/synthetic/episodes.jsonl",
+  "bank": "data/synthetic/replay_bank.jsonl",
+  "obs_model": "data/synthetic/obs_model.json",
+  "testbed": "data/synthetic/testbed.json",
+  "world": "data/synthetic/world.json",
+  "cost_init": "data/synthetic/cost_init.json"
+ },
+ "split": "test",
+ "mode": "concurrent",
+ "lambdas": [
+  0.2
+ ],
+ "tmax_s": [
+  5
+ ],
+ "seeds": [
+  0,
+  1
+ ],
+ "info": [
+  "none",
+  "piggyback",
+  "oracle"
+ ],
+ "concurrency": {
+  "asker_sets": [
+   [
+    1
+   ],
+   [
+    1,
+    2,
+    3
+   ],
+   [
+    0,
+    1,
+    2,
+    3
+   ]
+  ],
+  "rate_per_s": [
+   0.1,
+   0.3
+  ],
+  "horizon_s": 900,
+  "warmup_s": 60
+ },
+ "policies": [
+  {
+   "name": "caved",
+   "kind": "caved",
+   "cost": "state"
+  },
+  {
+   "name": "caved_ext",
+   "kind": "caved",
+   "cost": "state",
+   "caved": {
+    "lambda_ext": 1.0
+   }
+  },
+  {
+   "name": "fastest",
+   "kind": "fastest",
+   "cost": "state"
+  },
+  {
+   "name": "always_think",
+   "kind": "always_think",
+   "cost": "state"
+  },
+  {
+   "name": "fastest_dl",
+   "kind": "fastest",
+   "cost": "state",
+   "deadline_aware": true
+  },
+  {
+   "name": "always_think_dl",
+   "kind": "always_think",
+   "cost": "state",
+   "deadline_aware": true
+  }
+ ]
+}
