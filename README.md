@@ -38,9 +38,12 @@ make paper         # recompute every table and figure into data/reproduced/ (abo
 
 `make paper` unpacks the released Replay results, deletes their report folders, recomputes every report
 (the registered confirmatory report, per-track reports, the judge leaderboard, sensitivity, the Track R
-decomposition, the X1 extension, and the E1, E6 and E7 device reports), and then compares every
+decomposition, the X1 extension, and the E1, E6 and E7 device reports), redraws the data figures of
+the paper and its appendix into `data/reproduced/figures/` (`scripts/paper_figures.py`,
+`scripts/paper_figures_appendix.py`; Figures 1 and 2 are drawn by hand), and then compares every
 reproduced table with the released one (`scripts/compare_results.py`). The released summaries in
-`data/results/` are not modified.
+`data/results/` are not modified. The MultiviewX ROC figure of the appendix needs MultiviewX data,
+which is not released; it is skipped.
 
 ## Re-run Replay from scratch
 

@@ -70,5 +70,10 @@ $CA report e6 --sessions data/runs/*-E6-* --sim-root data/results/validate --out
 $CA report e7 --sessions data/runs/*-E6-* --out $O/e7
 $PY scripts/v2_e6_queue.py --runs data/runs --sim data/results/validate --configs data/results/validate_configs --out $O/e6_queue
 
+step "paper figures 3-7 and appendix figures (written to data/reproduced/figures)"
+export CAVE_FIG_ROOTS=data/reproduced:data/results
+$PY scripts/paper_figures.py --out $O/figures
+$PY scripts/paper_figures_appendix.py --out $O/figures/appendix
+
 step "compare with the released tables"
 $PY scripts/compare_results.py --released data/results --reproduced $O

@@ -36,6 +36,7 @@ Reproduction scripts (no devices needed):
 | `compare_results.py` | compare two result trees table by table (used by `reproduce_paper.sh`) |
 | `make_v2_configs.py` | write every `configs/v2_*.json` from the three base configs |
 | `v2_sensitivity.py`, `v2_decomposition.py`, `v2_x1_threshold.py`, `v2_e6_queue.py`, `v2_mini_fast_profiles.py` | appendix analyses (docs/records/v2_runs.md §9–§10) |
+| `paper_figures.py`, `paper_figures_appendix.py` | data figures of the paper (3–7) and its appendix (used by `reproduce_paper.sh`; the MultiviewX ROC figure is skipped without MultiviewX data) |
 
 Typical preparation (testbed ids: 0 Mac, 1 iPad Air, 2 iPhone Air, 3 iPhone 13 mini):
 
