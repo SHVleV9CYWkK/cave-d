@@ -13,7 +13,7 @@ testbed (Mac with M1 Pro, iPad Air, iPhone Air, iPhone 13 mini). A device stack 
 the real devices; 24 closed-loop sessions validate the simulator against them.
 
 This repository holds the code, the experiment configs and the experiment records. The data are
-released separately (Hugging Face: <https://huggingface.co/datasets/Huey-Bai/cave-d>; Zenodo: <https://doi.org/10.5281/zenodo.25407814>). The paper:
+released separately (Hugging Face: <https://huggingface.co/datasets/Huey-Bai/cave-d>; Zenodo, all versions: <https://doi.org/10.5281/zenodo.25407813>). The paper:
 Jiahui Bai, Hai Dong, A. K. Qin and Pengkun Ren, *CAVE-D: A Benchmark for Decision-Aware Evidence
 Acquisition by Decentralized Agents on Heterogeneous Personal Devices*.
 
@@ -43,21 +43,19 @@ the paper and its appendix into `data/reproduced/figures/` (`scripts/paper_figur
 `scripts/paper_figures_appendix.py`; Figures 1 and 2 are drawn by hand), and then compares every
 reproduced table with the released one (`scripts/compare_results.py`). The released summaries in
 `data/results/` are not modified. The MultiviewX ROC figure of the appendix needs MultiviewX data,
-which is not released; it is skipped. The appendix scale-out figures need the X2 results, which are not
-in the v1.0 data release (run `configs/x2_scale_trackC.json` with `cave-replay run` first); without
-them they are skipped.
+which is not released; it is skipped.
 
 ## Re-run Replay from scratch
 
 ```bash
 make data          # the inputs are enough: scripts/fetch_data.sh --no-archives (≈ 0.4 GB)
-make replay-all    # all 45 simulator runs → data/results/<config>/
+make replay-all    # all 46 simulator runs → data/results/<config>/
 REPRODUCE_FROM=data/results scripts/reproduce_paper.sh
 ```
 
 Machine time on the authors' Mac (M1 Pro, 10 cores, 9 threads): about 5.5 h for the pre-registered
-runs, 12 h for the sensitivity runs, 1 h for the device 3 what-if and 45 min for X1, so roughly 20 hours
-in all, with about 22 GB of output. Every run is deterministic given its seed and independent of the
+runs, 12 h for the sensitivity runs, 1 h for the device 3 what-if, 45 min for X1 and 35 min for X2, so roughly 21 hours
+in all, with about 23 GB of output. Every run is deterministic given its seed and independent of the
 thread count, so the output must equal the released archives.
 
 Going back further (rebuilding crops, embeddings, Evidence Banks and device measurements from the raw

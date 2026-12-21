@@ -14,8 +14,8 @@ A9 placement on a shaped uplink (20 / 5 Mbit/s), per device pair (E1)
 
 Style and constants come from paper_figures.py. Bootstrap CIs for A3 are cached in
 <first summary root>/paper_appendix/tmax.csv. A5 needs data/multiviewx, which is not released; it
-is skipped when that folder is missing. A7 and A8 need the X2 scale-out results, which are not in the
-v1.0 data release; they are skipped when those results are missing.
+is skipped when that folder is missing. A7 and A8 need the X2 scale-out results (data release v1.1 and
+later); they are skipped when those results are missing.
 """
 
 from __future__ import annotations

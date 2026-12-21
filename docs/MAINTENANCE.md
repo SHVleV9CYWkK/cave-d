@@ -6,11 +6,12 @@ and the GitHub issue tracker of the code repository.
 **Where.** Code on GitHub (<https://github.com/SHVleV9CYWkK/cave-d>), data on Hugging Face Datasets
 (<https://huggingface.co/datasets/Huey-Bai/cave-d>), and a Zenodo snapshot
 of both with a DOI
-(<https://doi.org/10.5281/zenodo.25407814>). The Zenodo record is the permanent copy: if the GitHub or Hugging Face copy
-moves, the DOI still resolves to the exact files used in the paper.
+(<https://doi.org/10.5281/zenodo.25407813>). This DOI covers all versions and resolves to the latest
+one; each version also has its own DOI, listed on the Zenodo record. The Zenodo records are the
+permanent copy: if the GitHub or Hugging Face copy moves, every version stays available there.
 
-**Versions.** The paper's version is v1.0 (code tag `v1.0`, dataset revision tagged `v1.0`, Zenodo
-version 1). Later changes get a new version with a changelog entry; earlier versions stay available on
+**Versions.** The paper's version is v1.1 (code tag `v1.1`, dataset revision tagged `v1.1`, Zenodo
+version 1.1). v1.0 (2026-12-20) stays available on all three platforms. Later changes get a new version with a changelog entry; earlier versions stay available on
 all three platforms. Every file in a version is listed in `SHA256SUMS`.
 
 **What may change.** Corrections of errors in the data or code (with a changelog entry that says which

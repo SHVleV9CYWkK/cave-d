@@ -121,7 +121,7 @@ $CA track-c   --dir $D --out $D/track_c_m2 --q 1 --m 2
 .build/release/cave-replay inspect --config configs/v2_trackR.json
 .build/release/cave-replay check-scale --config configs/e2_scale.json \
     --ref configs/e2_main.json --ref configs/e3_concurrency.json --max-episodes 50   # N = 4 reproduces the reference
-scripts/run_paper_replay.sh                         # all 45 runs → data/results/<config>/
+scripts/run_paper_replay.sh                         # all 46 runs → data/results/<config>/
 ```
 
 ## 6. Reports

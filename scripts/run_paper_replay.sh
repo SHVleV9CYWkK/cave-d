@@ -5,13 +5,13 @@
 #   scripts/fetch_data.sh               # released inputs → data/ (no archives needed)
 #   scripts/run_paper_replay.sh [THREADS]
 #
-# Writes data/results/<config>/ for the 45 configs below; scripts/reproduce_paper.sh then reads them
+# Writes data/results/<config>/ for the 46 configs below; scripts/reproduce_paper.sh then reads them
 # when called as REPRODUCE_FROM=data/results scripts/reproduce_paper.sh. Every run is deterministic given its seed and
 # independent of the thread count, so the CSV files must equal the released archives byte for byte.
 #
 # Machine time on the authors' Mac (M1 Pro, 10 cores, 9 threads, partly alongside other jobs):
-# main runs ≈ 5.5 h, sensitivity ≈ 12 h, device 3 what-if ≈ 1 h, X1 ≈ 0.75 h; about 20 h in all,
-# and about 22 GB of CSV output.
+# main runs ≈ 5.5 h, sensitivity ≈ 12 h, device 3 what-if ≈ 1 h, X1 ≈ 0.75 h, X2 ≈ 0.6 h; about 20 h in all,
+# and about 23 GB of CSV output.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 T=${1:-$(( $(sysctl -n hw.ncpu 2>/dev/null || nproc) - 1 ))}
@@ -37,4 +37,6 @@ for c in $(cd configs && ls v2_sens_C1_*.json v2_sens_R_*.json | grep -v mini_fa
 for c in v2_sens_C1_mini_fast_truth v2_sens_C1_mini_fast_both v2_sens_E3C_mini_fast_truth v2_sens_E3C_mini_fast_both; do run $c; done
 # X1 (§10.2)
 for c in v2_trackC_q0.95 v2_trackC_q0.99; do run $c; done
+# X2, scale-out at λ 0.005 / 0.05 (§10.3, added in v1.1)
+run x2_scale_trackC
 echo "== all done"

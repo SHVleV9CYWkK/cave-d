@@ -26,7 +26,7 @@ data/
 ├── runs/<session>/            device logs dev<d>.jsonl, session.json, controller.json, tables/*.parquet
 ├── results/                   summaries: v2_report, v2_judges*, v2_sensitivity, v2_sens_mini, v2_decomposition,
 │                              v2_x1, e1, e6, e6_queue, e7, e7_decide, validate*, v2_logs, <run>/report/
-├── archives/replay_results/   <run>.tar.zst: full Replay output of the 45 runs (unpack into data/results/)
+├── archives/replay_results/   <run>.tar.zst: full Replay output of the 46 runs (unpack into data/results/)
 ├── LICENSES/, LICENSE_MAP.csv per-file licences
 ├── SHA256SUMS                 every file above
 └── croissant.json             Croissant metadata

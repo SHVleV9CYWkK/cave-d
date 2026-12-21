@@ -3,7 +3,7 @@
 A datasheet for the CAVE-D data release, following the questions of "Datasheets for Datasets"
 (Gebru et al.). The release is hosted on Hugging Face Datasets
 (<https://huggingface.co/datasets/Huey-Bai/cave-d>) with a Zenodo snapshot
-(<https://doi.org/10.5281/zenodo.25407814>). File formats are in docs/DATA_FORMATS.md; the per-file licence table is
+(all versions: <https://doi.org/10.5281/zenodo.25407813>). File formats are in docs/DATA_FORMATS.md; the per-file licence table is
 `LICENSE_MAP.csv` in the data release.
 
 ## Motivation
@@ -41,7 +41,7 @@ clusters (an identity within a time block); a quarter have an absent target.
 | Device profiles | `profiles/cost_init.json`, `testbed.json`, `kappa.json` (fitted on E1), `profiles/sens/`, `profiles_fastvlm/` | 0.5 MB |
 | Device logs | `runs/`: 28 E1 sessions and 24 E6 sessions, one JSONL log per device plus parsed tables | 176 MB |
 | Summaries | `results/`: every table and figure of the paper, the E1, E6 and E7 reports, the simulated E6 sessions, run logs | 21 MB |
-| Replay results | `archives/replay_results/*.tar.zst`: the 45 simulator runs (one row per query and λ, one per ask, one per device); 22 GB uncompressed | 1.1 GB |
+| Replay results | `archives/replay_results/*.tar.zst`: the 46 simulator runs (one row per query and λ, one per ask, one per device); 23 GB uncompressed | 1.2 GB |
 | Checksums | `wildtrack/checksums/`: SHA-256 of the 3 214 WildTrack files used and of all 41 499 crops; `SHA256SUMS` for every released file | 4 MB |
 
 **What it does not contain.** No WildTrack or MultiviewX pixels (no frames, crops or annotation contact

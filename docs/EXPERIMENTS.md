@@ -39,7 +39,7 @@ minus the policy's.
 | Sensitivity | Replay | `configs/v2_sens_{R,C1}_*.json` (30) | `scripts/v2_sensitivity.py` |
 | Device 3 service-time what-if | Replay | `configs/v2_sens_{C1,E3C}_mini_fast_*.json` | `v2_sensitivity.py`, `v2.b3` |
 | X1, threshold location (q 0.95, 0.99) | Replay | `configs/v2_trackC_q0.95.json`, `q0.99.json` | `scripts/v2_x1_threshold.py` |
-| X2, scale-out at λ 0.005 / 0.05 (descriptive; results not in the v1.0 data release) | Replay | `configs/x2_scale_trackC.json` | `report scale`, `scripts/paper_figures_appendix.py` |
+| X2, scale-out at λ 0.005 / 0.05 (descriptive, added in v1.1) | Replay | `configs/x2_scale_trackC.json` | `report scale`, `scripts/paper_figures_appendix.py` |
 | E1, device measurements | devices | `cave_analysis schedules e1p1 … e1local` | `report e1` |
 | E6, closed loop and simulator fidelity | devices + Replay | `schedules e6`, `validate-config` | `report e6`, `scripts/v2_e6_queue.py` |
 | E7, decision overhead | devices, Mac | any E6 session; `cave-replay decide-beliefs`, `bench-decide` | `report e7` |

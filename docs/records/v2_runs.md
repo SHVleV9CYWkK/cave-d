@@ -557,8 +557,8 @@ Reading:
 Why: the registered scale-out (§7, e2_scale and v2_scale_trackC) runs at λ 0.2 only, where CAVE-D and
 the reference never ask at any N, even with a perfect judge, so it shows nothing about asking with more
 devices. Added after all test results as a descriptive extension; not part of any confirmatory rule, no Replay
-setting changed. Its results (data/results/x2_scale_trackC) are not in the v1.0 data release; rerun the
-config with `cave-replay run` to obtain them (about 35 min with 9 threads).
+setting changed. Its results are in the data release from v1.1 on
+(archives/replay_results/x2_scale_trackC.tar.zst).
 
 Config: `configs/x2_scale_trackC.json` = v2_scale_trackC with λ [0.005, 0.05] in the isolated part and
 [0.05] in the concurrent part (the concurrent reference v2_e3_trackC has λ 0.05 only). Same worlds

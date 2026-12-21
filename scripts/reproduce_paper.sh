@@ -42,6 +42,7 @@ done
 for r in v2_e3_trackC v2_e3_trackR; do $CA report e3 --results $R/$r; done
 $CA report scale --results $R/e2_scale --e2 $R/v2_trackR --e3 $R/v2_e3_trackR
 $CA report scale --results $R/v2_scale_trackC --e2 $R/v2_trackC_q1
+$CA report scale --results $R/x2_scale_trackC --e2 $R/v2_trackC_q1
 
 step "judge leaderboard"
 $CA judges --dir data/wildtrack --tags 2 4 8 216 230 105 115 --split test --out $O/v2_judges
