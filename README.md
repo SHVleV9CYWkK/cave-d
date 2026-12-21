@@ -43,7 +43,9 @@ the paper and its appendix into `data/reproduced/figures/` (`scripts/paper_figur
 `scripts/paper_figures_appendix.py`; Figures 1 and 2 are drawn by hand), and then compares every
 reproduced table with the released one (`scripts/compare_results.py`). The released summaries in
 `data/results/` are not modified. The MultiviewX ROC figure of the appendix needs MultiviewX data,
-which is not released; it is skipped.
+which is not released; it is skipped. The appendix scale-out figures need the X2 results, which are not
+in the v1.0 data release (run `configs/x2_scale_trackC.json` with `cave-replay run` first); without
+them they are skipped.
 
 ## Re-run Replay from scratch
 

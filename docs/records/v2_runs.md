@@ -62,7 +62,7 @@ the LFM2.5-VL-1.6B test bank (GPU) was running and no Replay job.
 | 64 | 0.860 / 0.898 | 0.849 / 0.882 | 5.6 MB |
 | 128 | 1.391 / 1.544 | 1.368 / 1.441 | 6.4 MB |
 
-The same benchmark on device 3 (iPhone 13 mini, app button) is in `device_results/e7_decide/` of the data release.
+The same benchmark on device 3 (iPhone 13 mini, app button) is in `results/e7_decide/` of the data release.
 
 ## 4 Replay runs
 
@@ -551,3 +551,59 @@ Reading:
   better. This narrows the degeneracy risk but does not remove it: CAVE-D's gain over no-ask appears only at
   q ≥ 0.99, while the policy-vs-policy contrasts (caved − caved_bytes at λ 0.05 from q 0.75 on, the reference
   and always_think − no-ask at λ 0.005 from q 0.95 on) separate at lower q.
+
+### 10.3 X2: scale-out at the time prices where asking can pay (descriptive, appendix; 2026-12-21)
+
+Why: the registered scale-out (§7, e2_scale and v2_scale_trackC) runs at λ 0.2 only, where CAVE-D and
+the reference never ask at any N, even with a perfect judge, so it shows nothing about asking with more
+devices. Added after all test results as a descriptive extension; not part of any confirmatory rule, no Replay
+setting changed. Its results (data/results/x2_scale_trackC) are not in the v1.0 data release; rerun the
+config with `cave-replay run` to obtain them (about 35 min with 9 threads).
+
+Config: `configs/x2_scale_trackC.json` = v2_scale_trackC with λ [0.005, 0.05] in the isolated part and
+[0.05] in the concurrent part (the concurrent reference v2_e3_trackC has λ 0.05 only). Same worlds
+(N = 4–7, registered copy rule), Track C q = 1 bank, 5 seeds, T_max 5 s, binary built from the tagged code.
+`check-scale --ref v2_trackC_q1 --ref v2_e3_trackC --max-episodes 50`: N = 4 reproduces both exactly
+(38 000 / 391 743 query rows). Run: `cave-replay run --threads 9` → data/results/x2_scale_trackC, 1 999 s,
+exit 0. `report scale --e2 data/results/v2_trackC_q1` →
+report/ (n4_check true). Bootstrap (B 10 000, 84 clusters) in `scripts/paper_figures_appendix.py` a7 →
+data/results/paper_appendix/scale_x2.csv; figure figA7_scale.pdf.
+
+Isolated, minus no-ask, 95 % CI, N = 4 / 5 / 6 / 7:
+- λ 0.005: CAVE-D +0.158 / +0.162 / +0.163 / +0.164 (each CI above 0); reference +0.152 / +0.158 / +0.159 /
+  +0.160; best fixed rule (always_think) +0.204 / +0.206 / +0.234 / +0.229.
+- λ 0.05: CAVE-D +0.003 / +0.032 / +0.038 / +0.041 (every CI includes 0); reference and best fixed rule
+  within ±0.02 of 0 (CIs include 0).
+- CAVE-D sends 4.7–5.0 (λ 0.005) and 4.1–4.3 (λ 0.05) requests per query at every N.
+Concurrent (λ 0.05, rate 0.2 per asker, piggybacked state): CAVE-D net value 0.174–0.177 with 0.64–0.86
+requests per query, timeout rate ≤ 0.001 and busiest-device utilisation 0.31–0.34 at every N;
+always_think −0.075 to −0.077 with every request timing out and the busiest device saturated (1.0).
+
+Reading: with 5–7 devices every comparison keeps the sign and size it has at N = 4. Limits: the added
+devices are copies of measured ones (one camera moved to a copy), so N cannot exceed 7 with WildTrack.
+
+Decision time with more cameras (E7 benchmark, data/results/e7_decide in the data release; figA6_decide_scale.pdf):
+CAVE-D decide() median 0.399 → 1.391 ms on the Mac and 0.372 → 1.428 ms on the iPhone 13 mini
+(e7-decide-dev3-1797499042.json, iPhone14,4) from 7 to 128 synthetic cameras; peak memory 4.5–6.4 MB
+(Mac) and 22.2–24.1 MB (iPhone; the benchmark reports peak resident memory, and the two baselines differ). Beliefs from e2_main at λ 0.2, so every call ends in
+commit after scoring all candidate requests.
+
+### 10.4 Ablation and cost-model contrasts for the main results table (descriptive; 2026-12-21)
+
+Paired cluster bootstrap (B 10 000, 84 clusters) on v2_trackC_q1, T_max 5 s, `v2.compare`, caved minus
+the named policy:
+- λ 0.005: caved_homog +0.104 [+0.045, +0.160]; caved_restricted +0.039 [+0.017, +0.067];
+  caved_no_lookahead 0.000 [0.000, 0.000]; caved_no_probe −0.004 [−0.009, −0.000]; caved_static 0.000.
+- λ 0.05: caved_homog +0.003 [−0.059, +0.071]; caved_restricted 0.000 [−0.023, +0.023];
+  caved_no_lookahead 0.000 [−0.001, 0.000]; caved_no_probe −0.008 [−0.020, +0.001]; caved_static 0.000.
+Reading: assuming identical devices costs 0.104 per query when time is cheap; the lookahead and the score
+request change almost nothing; in isolated runs (no queues) an offline latency profile makes the same
+decisions as the live device state.
+
+### 10.5 Placement on a shaped uplink, per pair (descriptive figure; 2026-12-21)
+
+From data/results/e1/p1_placement_by_network.csv (E1 P1 sessions, responder uplink unshaped, 20 and
+5 Mbit/s; only S2 re-measured, T4 from the unshaped network). Crop request (S2) faster than remote
+judgment (T4) in 10 / 9 / 9 of 12 ordered pairs. S2 median time changes against unshaped by median −0.4 %
+(max |6.5 %|) at 20 Mbit/s and +2.5 % (max |12.0 %|) at 5 Mbit/s. Figure figA9_network.pdf
+(`scripts/paper_figures_appendix.py` a9).

@@ -156,7 +156,7 @@ def fig3(out: Path) -> dict:
     ax.set_xlabel("seconds (median); the owner computes")
     ax.set_xlim(0, 7)
     xgrid(ax)
-    panel_title(ax, "a", "Think (4 crops), idle")
+    panel_title(ax, "a", "Remote judgment, idle")
 
     # (b) show, idle devices: the asker computes
     ax = axes[1]
@@ -170,7 +170,7 @@ def fig3(out: Path) -> dict:
     ax.set_xlabel("seconds (median); the asker computes")
     ax.set_xlim(0, 7)
     xgrid(ax)
-    panel_title(ax, "b", "Show (2 crops), idle")
+    panel_title(ax, "b", "Crop request, idle")
 
     # (c) think asks to one loaded owner (iPhone Air)
     ax = axes[2]
@@ -190,11 +190,11 @@ def fig3(out: Path) -> dict:
             if share > 0.005:
                 ax.text(x, top + 1.15, f"{share:.0%}", ha="center", fontsize=5.6, color="#B2182B")
     ax.set_xticks(range(len(utils)), [f"{u} %" for u in utils])
-    ax.set_xlabel("load per asker (owner utilisation)\nbar label: number of askers; red: asks timed out (30 s)")
+    ax.set_xlabel("load per asker (owner utilisation)\nbar label: number of askers; red: requests timed out (30 s)")
     ax.set_ylabel("seconds (median, answered)")
     ax.set_ylim(0, 15.5)
     ygrid(ax)
-    panel_title(ax, "c", "Herding on the fastest owner (think, 4 crops)")
+    panel_title(ax, "c", "Herding on the fastest owner")
 
     handles = [
         plt.Rectangle((0, 0), 1, 1, color=MUTED, alpha=0.0),
@@ -242,10 +242,10 @@ def fig4(out: Path) -> dict:
     ax.set_xlim(lo, hi)
     ax.set_ylim(lo, hi)
     ax.set_xlabel("real time on the owner per ask (s)\nqueue wait + inference")
-    ax.set_ylabel("Replay time on the owner (s)")
+    ax.set_ylabel("simulated time on the owner (s)")
     ax.set_aspect("equal")
     rho = pairs[["real_total", "sim_total"]].corr(method="spearman").iloc[0, 1]
-    ax.text(0.04, 0.96, f"{len(pairs):,} think asks, 24 sessions\nSpearman {rho:.2f}; band ±10 %",
+    ax.text(0.04, 0.96, f"{len(pairs):,} remote judgments, 24 sessions\nSpearman {rho:.2f}; band ±10 %",
             transform=ax.transAxes, va="top", fontsize=6.3, color=MUTED)
     leg = ax.legend(loc="lower right", frameon=False, markerscale=3, handletextpad=0.2, fontsize=6.2,
                     bbox_to_anchor=(1.02, -0.02))
@@ -258,6 +258,78 @@ def fig4(out: Path) -> dict:
         "pairs": int(len(pairs)), "spearman": round(float(rho), 4),
         "query_err_range_pct": [round(val.median_rel_err.min() * 100, 2), round(val.median_rel_err.max() * 100, 2)],
         "sessions": int(val.session.nunique()),
+    }
+
+
+# ----------------------------------------------------------------------------------------------
+# Figure 4 (main text): the pre-registered closed-loop validation of the simulator
+# ----------------------------------------------------------------------------------------------
+
+VAL_POLICIES = [  # order, plain label, colour
+    ("always_think", "Owners judge", "#0072B2"),
+    ("always_show", "Request crops", "#D55E00"),
+    ("fastest", "Fastest device", "#009E73"),
+    ("text", "Text descriptions", "#CC79A7"),
+]
+
+
+def fig4_validation(out: Path) -> dict:
+    """(a) per-session completion-time error against the 10 % tolerance; (b) timed-out requests per
+    query on the devices against the simulator, one point per session."""
+    val = pd.read_csv(res("e6") / "e6_validation.csv")
+    vdir = res("validate")
+    rows = []
+    for s in val.session:
+        real = pd.read_parquet(RUNS / s / "tables" / "queries.parquet")
+        sim = pd.read_csv(vdir / f"validate_{s}" / "queries.csv")
+        rows.append(dict(session=s, to_real=real.timeouts.mean(), to_sim=sim.timeouts.mean()))
+    val = val.merge(pd.DataFrame(rows), on="session")
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(COL_W, 1.95), gridspec_kw=dict(width_ratios=[1, 1.05]))
+    rng = np.random.default_rng(0)
+    for i, (pol, label, col) in enumerate(VAL_POLICIES):
+        v = val[val.policy == pol]
+        jit = rng.uniform(-0.12, 0.12, len(v))
+        ax1.scatter(i + jit - 0.0, v.median_rel_err * 100, s=11, color=col, linewidths=0, zorder=3)
+        ax1.scatter(i + jit, v.p95_rel_err * 100, s=11, facecolors="white", edgecolors=col, linewidths=0.8,
+                    zorder=3)
+        ax2.scatter(v.to_real, v.to_sim, s=12, color=col, linewidths=0, zorder=3, label=label)
+    ax1.axhline(10, color=INK, linewidth=0.8, linestyle=(0, (3, 2)))
+    ax1.text(3.45, 10.4, "tolerance", ha="right", va="bottom", fontsize=6.2, color=INK)
+    ax1.set_xlim(-0.5, 3.5)
+    ax1.set_ylim(0, 12)
+    ax1.set_xticks(range(4))
+    ax1.set_xticklabels([lab for _, lab, _ in VAL_POLICIES], rotation=35, ha="right", fontsize=6.2)
+    ax1.set_ylabel("error (%)")
+    ax1.scatter([], [], s=11, color=MUTED, label="median")
+    ax1.scatter([], [], s=11, facecolors="white", edgecolors=MUTED, linewidths=0.8, label="95th pct.")
+    ax1.legend(loc="center left", bbox_to_anchor=(0.0, 0.62), frameon=False, fontsize=6.2, handletextpad=0.1,
+               borderaxespad=0.2)
+    ax1.set_title("(a) Completion-time error", fontsize=7, loc="left")
+
+    lo, hi = 1.4, 7.3
+    ax2.plot([lo, hi], [lo, hi], color=MUTED, linewidth=0.7, zorder=1)
+    ax2.set_xlim(lo, hi)
+    ax2.set_ylim(lo, hi)
+    ax2.set_aspect("equal")
+    ax2.set_xticks([2, 4, 6])
+    ax2.set_yticks([2, 4, 6])
+    ax2.set_xlabel("per query, devices")
+    ax2.set_ylabel("per query, simulator")
+    ax2.set_title("(b) Timed-out requests", fontsize=7, loc="left")
+    ax2.legend(loc="lower right", bbox_to_anchor=(1.06, -0.03), frameon=False, fontsize=5.8, handletextpad=0.05,
+               borderaxespad=0.0, labelspacing=0.15, markerscale=0.8)
+    fig.tight_layout(w_pad=0.6)
+    fig.savefig(out / "fig4_sim_validation.pdf")
+    plt.close(fig)
+    by_pol = val.groupby("policy")[["to_real", "to_sim"]].mean().round(2)
+    return {
+        "sessions": int(len(val)),
+        "median_err_pct": [round(val.median_rel_err.min() * 100, 2), round(val.median_rel_err.max() * 100, 2)],
+        "p95_err_pct": [round(val.p95_rel_err.min() * 100, 2), round(val.p95_rel_err.max() * 100, 2)],
+        "timeouts_per_query": {p: [float(by_pol.loc[p, "to_real"]), float(by_pol.loc[p, "to_sim"])]
+                               for p in by_pol.index},
+        "timeouts_max_abs_diff_session": round(float((val.to_real - val.to_sim).abs().max()), 3),
     }
 
 
@@ -278,8 +350,8 @@ def fig5(out: Path) -> dict:
     xs = np.arange(len(qs)) + 1
 
     styles = {
-        "caved": dict(color=INK, marker="o", label="CAVE-D", z=4),
-        "reference": dict(color="#0072B2", marker="s", label="Reference (restricted optimum)", z=3),
+        "caved": dict(color=INK, marker="o", label="Our policy", z=4),
+        "reference": dict(color="#0072B2", marker="s", label="Restricted optimum", z=3),
         "best fixed rule": dict(color="#D55E00", marker="^", label="Best fixed rule", z=2),
     }
     fig, axes = plt.subplots(1, 2, figsize=(TEXT_W, 2.35), sharey=True)
@@ -301,7 +373,7 @@ def fig5(out: Path) -> dict:
             record[f"lam{lam}_{role}"] = dd[["diff", "lo", "hi"]].round(3).to_dict("index")
             record[f"lam{lam}_{role}_trackR"] = round(float(r_vals[role]), 3)
         ax.axhline(0, color=MUTED, linewidth=0.8)
-        ax.text(0.6, 0.006, "no ask", fontsize=6, color=MUTED, ha="left", va="bottom")
+        ax.text(0.6, 0.006, "no request", fontsize=6, color=MUTED, ha="left", va="bottom")
         ax.axvline(0.5, color=GRID, linewidth=0.8)
         labels = ["real\njudges"] + [f"{q:g}\n{eq.loc[q, 'fpr_unique_or_absent']:.3f}" for q in qs]
         ax.set_xticks([0] + list(xs), labels)
@@ -310,13 +382,13 @@ def fig5(out: Path) -> dict:
         ax.set_xlabel("evidence quality q  /  equivalent false-positive rate", labelpad=2)
         panel_title(ax, letter, f"Price of time λ = {lam:g} per second")
         # shade the band where the threshold lies (first q whose CAVE-D CI excludes zero)
-        cav = d[d.role == "caved"].set_index("q").loc[qs]
-        above = [i for i, q in enumerate(qs) if cav.loc[q, "lo"] > 0]
+        above = [i for i, q in enumerate(qs)
+                 if any(d[(d.role == r) & (d.q == q)].lo.iloc[0] > 0 for r in styles)]
         if above:
             i = above[0]
-            ax.axvspan(xs[i] - 0.5, xs[i] + 0.0, color="#F2F2F2", zorder=0)
-    axes[0].set_ylabel("net value gain over no ask")
-    axes[0].text(0.02, 0.97, "hollow: Track R, no CI", transform=axes[0].transAxes, fontsize=6,
+            ax.axvspan(xs[i] - 0.5, xs[-1] + 0.5, color="#F2F2F2", zorder=0)
+    axes[0].set_ylabel("reward gain over no request")
+    axes[0].text(0.02, 0.97, "hollow: real judges, no CI", transform=axes[0].transAxes, fontsize=6,
                  color=MUTED, va="top")
     axes[1].legend(loc="upper left", frameon=False)
     fig.tight_layout(w_pad=1.0)
@@ -345,29 +417,29 @@ def fig6(out: Path) -> dict:
         for tag, v in d["models"].items():
             u = v["unique_or_absent"]
             rows.append(dict(tag=int(tag), fpr=u["fpr_at_tpr"], lo=u["fpr_at_tpr_ci"][0], hi=u["fpr_at_tpr_ci"][1],
-                             auroc=u["auroc"], ms=v["all"]["median_ms"]))
+                             auroc=u["auroc"], ms=u.get("median_ms", v["all"]["median_ms"])))
     t = pd.DataFrame(rows).drop_duplicates("tag").set_index("tag").sort_values("fpr", ascending=False)
     eq = pd.read_csv(res("v2_x1") / "x1_equivalent_judge.csv").set_index("q")
     q99, q95 = eq.loc[0.99, "fpr_unique_or_absent"], eq.loc[0.95, "fpr_unique_or_absent"]
 
     fig, ax = plt.subplots(figsize=(COL_W, 2.3))
     y = np.arange(len(t))
-    ax.axvspan(q99, q95, color="#EDEDED", zorder=0)
+    ax.axvspan(0.002, q95, color="#EDEDED", zorder=0)
     ax.axvline(ref, color="#B2182B", linestyle="--", linewidth=0.9, zorder=1)
     for yi, (tag, r) in zip(y, t.iterrows()):
         mk, col = FAMILY_STYLE[FAMILY[tag]]
         ax.plot([r.lo, r.hi], [yi, yi], color=col, linewidth=1.0, zorder=2)
         ax.plot(r.fpr, yi, marker=mk, color=col, markersize=4.2, linestyle="none", zorder=3)
         ax.text(1.9, yi, f"{r.fpr / ref:.0f}×", va="center", ha="right", fontsize=6.3, color=INK)
-    ax.text(1.9, len(t) - 0.35, "× ref.", va="bottom", ha="right", fontsize=6, color=MUTED)
+    ax.text(1.9, len(t) - 0.35, "× line", va="bottom", ha="right", fontsize=6, color=MUTED)
     ax.set_yticks(y, [MODEL_NAME[k] for k in t.index])
     ax.set_xscale("log")
     ax.set_xlim(0.002, 2.0)
     ax.set_ylim(-0.6, len(t) - 0.2)
     ax.set_xlabel("false-positive rate at TPR ≥ 0.8 (test, 95 % CI)")
     xgrid(ax)
-    ax.text(ref * 1.08, -0.45, f"reference {ref:g}", fontsize=6, color="#B2182B", va="bottom")
-    ax.text(np.sqrt(q99 * q95), -0.45, "threshold\nq 0.95–0.99", fontsize=5.6, color=MUTED, ha="center",
+    ax.text(ref * 1.08, -0.45, f"{ref:g} line", fontsize=6, color="#B2182B", va="bottom")
+    ax.text(np.sqrt(0.002 * q95), -0.45, "asking pays\nq ≥ 0.95", fontsize=5.6, color=MUTED, ha="center",
             va="bottom")
     handles = [plt.Line2D([], [], marker=m, color=c, linestyle="none", markersize=4, label=f)
                for f, (m, c) in FAMILY_STYLE.items()]
@@ -385,10 +457,10 @@ def fig6(out: Path) -> dict:
 # ----------------------------------------------------------------------------------------------
 
 POLICY_LABEL = {
-    "caved": "CAVE-D", "reference": "Reference", "noask": "No ask", "always_think": "Always think",
-    "always_show": "Always show", "probe_topk": "Probe top-k", "fastest": "Fastest", "local_only": "Local only",
-    "threshold": "Threshold", "caved_bytes": "CAVE-D (bytes)", "caved_tokens": "CAVE-D (tokens)",
-    "caved_homog": "CAVE-D (homog.)", "caved_static": "CAVE-D (static)", "text": "Free text",
+    "caved": "Our policy", "reference": "Restricted optimum", "noask": "No request", "always_think": "Owners judge",
+    "always_show": "Request crops", "probe_topk": "Score, verify top two", "fastest": "Fastest device", "local_only": "Own cameras only",
+    "threshold": "Confidence threshold", "caved_bytes": "Price bytes", "caved_tokens": "Price tokens",
+    "caved_homog": "Identical devices", "caved_static": "Offline latency profile", "text": "Free-text descriptions",
 }
 LABELLED = {"caved", "reference", "noask", "always_think", "always_show", "probe_topk", "fastest",
             "local_only", "threshold", "caved_bytes", "text"}
@@ -418,18 +490,18 @@ FAM_STYLE = {
 }
 
 
-LABELS_R = {"noask": ("CAVE-D, reference and no ask:\nnever ask", (6, 10), "left"),
+LABELS_R = {"noask": ("Our policy, restricted optimum\nand no request: never ask", (6, 10), "left"),
             "fastest": ("all fixed rules: same utility,\n4.4–5 s spent", (-4, 12), "right")}
 LABELS_C = {
-    "caved": ("CAVE-D", (-6, 6), "right"),
-    "reference": ("Reference", (-5, -9), "right"),
-    "noask": ("No ask", (6, -3), "left"),
-    "always_think": ("Always think", (-6, 3), "right"),
-    "caved_bytes": ("CAVE-D (bytes, tokens)", (-6, 0), "right"),
-    "fastest": ("Fastest", (-5, -9), "right"),
-    "probe_topk": ("Probe top-k", (-6, 4), "right"),
-    "local_only": ("Local only, Always show", (-6, -1), "right"),
-    "threshold": ("Threshold", (-6, -9), "right"),
+    "caved": ("Our policy", (-6, 6), "right"),
+    "reference": ("Restricted optimum", (-5, -9), "right"),
+    "noask": ("No request", (6, -3), "left"),
+    "always_think": ("Owners judge", (-6, 3), "right"),
+    "caved_bytes": ("Price bytes or tokens", (-6, 0), "right"),
+    "fastest": ("Fastest device", (-5, -9), "right"),
+    "probe_topk": ("Score, verify top two", (-6, 4), "right"),
+    "local_only": ("Own cameras only, Request crops", (-6, -1), "right"),
+    "threshold": ("Confidence threshold", (-6, -9), "right"),
 }
 
 
@@ -450,11 +522,11 @@ def fig7(out: Path, q: float = 1.0, tmax: int = 5, lam_line: float = 0.05) -> di
     ax.scatter(fixed.elapsed_ms / 1000, fixed.utility, marker=st["marker"], s=st["s"], color=st["color"],
                zorder=3)
     fixed_labels = {
-        "always_think": ("Always think", (5, 0), "left"),
-        "probe_topk": ("Probe top-k", (5, 1), "left"),
-        "fastest": ("Fastest", (0, -8), "center"),
-        "always_show": ("Always show,\nlocal only", (5, 3), "left"),
-        "threshold": ("Threshold", (5, -5), "left"),
+        "always_think": ("Owners judge", (5, 0), "left"),
+        "probe_topk": ("Score, verify\ntop two", (5, 1), "left"),
+        "fastest": ("Fastest device", (0, -8), "center"),
+        "always_show": ("Request crops,\nown cameras only", (6, 8), "left"),
+        "threshold": ("Confidence\nthreshold", (6, -9), "left"),
     }
     for pol, (txt, off, ha) in fixed_labels.items():
         if pol in fixed.index:
@@ -467,14 +539,14 @@ def fig7(out: Path, q: float = 1.0, tmax: int = 5, lam_line: float = 0.05) -> di
     ax.scatter(cv.elapsed_ms / 1000, cv.utility, marker="o", s=26, facecolors="white", edgecolors=INK,
                linewidths=1.0, zorder=4)
     b = cv.loc["caved_bytes"]
-    ax.annotate("CAVE-D priced by\nbytes or tokens (any λ)", (b.elapsed_ms / 1000, b.utility), xytext=(6, 0),
-                textcoords="offset points", fontsize=6, color=INK, ha="left", va="center")
+    ax.annotate("Price bytes or\ntokens (any λ)", (b.elapsed_ms / 1000, b.utility), xytext=(6, 3),
+                textcoords="offset points", fontsize=6, color=INK, ha="left", va="bottom")
     record["costvar"] = cv[["utility", "elapsed_ms"]].round(3).to_dict("index")
     record["costvar_by_lambda"] = s[s.policy.isin(["caved_bytes", "caved_tokens"])].groupby(
         ["policy", "lambda"])[["utility", "elapsed_ms", "J"]].mean().round(3).reset_index().to_dict("records")
 
-    curves = {"reference": ("#0072B2", "*", 5.5, "Reference (restricted optimum)"),
-              "caved": (INK, "o", 3.2, "CAVE-D")}
+    curves = {"reference": ("#0072B2", "*", 5.5, "Restricted optimum"),
+              "caved": (INK, "o", 3.2, "Our policy")}
     for pol, (color, marker, ms, _) in curves.items():
         d = s[s.policy == pol].set_index("lambda").loc[lams]
         ax.plot(d.elapsed_ms / 1000, d.utility, color=color, linewidth=1.2, marker=marker, markersize=ms,
@@ -482,33 +554,33 @@ def fig7(out: Path, q: float = 1.0, tmax: int = 5, lam_line: float = 0.05) -> di
         record[pol] = d[["utility", "elapsed_ms", "J"]].round(3).to_dict("index")
     c = s[s.policy == "caved"].set_index("lambda")
     r = s[s.policy == "reference"].set_index("lambda")
-    ax.annotate("CAVE-D, λ ≤ 0.02", (c.loc[0.02, "elapsed_ms"] / 1000, c.loc[0.02, "utility"]), xytext=(-6, 6),
+    ax.annotate("Our policy, λ ≤ 0.02", (c.loc[0.02, "elapsed_ms"] / 1000, c.loc[0.02, "utility"]), xytext=(-6, 6),
                 textcoords="offset points", fontsize=6, color=INK, ha="right", va="bottom", fontweight="bold")
     ax.annotate("λ = 0.05", (c.loc[0.05, "elapsed_ms"] / 1000, c.loc[0.05, "utility"]), xytext=(-6, 4),
                 textcoords="offset points", fontsize=6, color=INK, ha="right", va="bottom")
-    ax.annotate("Reference, λ = 0.05", (r.loc[0.05, "elapsed_ms"] / 1000, r.loc[0.05, "utility"]), xytext=(6, -6),
+    ax.annotate("Restricted optimum,\nλ = 0.05", (r.loc[0.05, "elapsed_ms"] / 1000, r.loc[0.05, "utility"]), xytext=(5, -7),
                 textcoords="offset points", fontsize=6, color="#0072B2", ha="left", va="top")
 
     st = FAM_STYLE["noask"]
     ax.scatter([0], [noask.utility], marker=st["marker"], s=st["s"], color=st["color"], zorder=6)
-    ax.annotate("No ask; CAVE-D and\nReference for λ ≥ 0.1", (0, noask.utility), xytext=(5, -10),
+    ax.annotate("No request; our policy and\nrestricted optimum for λ ≥ 0.1", (0, noask.utility), xytext=(5, -10),
                 textcoords="offset points", fontsize=6, color=INK, ha="left", va="top")
 
     ax.set_xlim(-0.3, 6.6)
-    ax.set_ylim(0.12, 0.43)
+    ax.set_ylim(0.10, 0.43)
     ax.set_xlabel("mean query time (s)")
     ax.set_ylabel("mean utility")
-    ax.text(0.02, 0.99, f"Track C, perfect judge (q = {q:g})", transform=ax.transAxes, ha="left", va="top",
+    ax.text(0.02, 0.99, "Controlled judge, always correct", transform=ax.transAxes, ha="left", va="top",
             fontsize=6.5, color=MUTED)
     handles = [
-        plt.Line2D([], [], marker="o", color=INK, markersize=3.2, label="CAVE-D (λ from 0.005 to 0.8)"),
-        plt.Line2D([], [], marker="*", color="#0072B2", markersize=5.5, label="Reference"),
+        plt.Line2D([], [], marker="o", color=INK, markersize=3.2, label="Our policy (λ from 0.005 to 0.8)"),
+        plt.Line2D([], [], marker="*", color="#0072B2", markersize=5.5, label="Restricted optimum"),
         plt.Line2D([], [], marker="o", markerfacecolor="white", color=INK, linestyle="none", markersize=4.5,
-                   label="CAVE-D priced by bytes or tokens"),
+                   label="Our rule priced by bytes or tokens"),
         plt.Line2D([], [], marker="^", color="#D55E00", linestyle="none", markersize=4.5, label="Fixed rules"),
-        plt.Line2D([], [], marker="X", color=MUTED, linestyle="none", markersize=4.5, label="No ask"),
+        plt.Line2D([], [], marker="X", color=MUTED, linestyle="none", markersize=4.5, label="No request"),
         plt.Line2D([], [], color="#BDBDBD", linewidth=0.8, linestyle=(0, (4, 2)),
-                   label=f"Same net value as no ask, λ = {lam_line:g}/s"),
+                   label=f"Same reward as no request, λ = {lam_line:g}/s"),
     ]
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, frameon=False,
               fontsize=6)
@@ -523,8 +595,8 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=default_out())
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    record = {"fig3": fig3(a.out), "fig4": fig4(a.out), "fig5": fig5(a.out), "fig6": fig6(a.out),
-              "fig7": fig7(a.out)}
+    record = {"fig3": fig3(a.out), "fig4": fig4(a.out), "fig4_validation": fig4_validation(a.out),
+              "fig5": fig5(a.out), "fig6": fig6(a.out), "fig7": fig7(a.out)}
     (a.out / "figure_numbers.json").write_text(json.dumps(record, indent=1, default=float))
     print(json.dumps({k: (v if k != "fig7" else "…") for k, v in record.items()}, indent=1, default=float)[:6000])
 
