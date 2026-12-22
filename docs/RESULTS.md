@@ -60,8 +60,8 @@ results) adds q 0.95 and 0.99:
 The threshold at λ 0.005 therefore lies in (0.95, 0.99]: CAVE-D gains over not asking only once the
 evidence is about as good as a judge with a false-positive rate of 0.02 or lower. The equivalent rates
 assume a fraction q of perfect judgments mixed with each device model's plain answers. The curve is not
-monotone in q; at q 0.95, λ 0.005, the bytes cost model beats CAVE-D (−0.052 [−0.106, −0.005]), the one
-cell where it does so significantly. The fixed rule always_think beats CAVE-D at λ 0.005 from q 0.95 on
+monotone in q; at q 0.95, λ 0.005, the bytes cost model beats CAVE-D (−0.052 [−0.106, −0.005]). It does
+so again with a synthetic judge at a false-positive rate of 0.02 (X4 below). The fixed rule always_think beats CAVE-D at λ 0.005 from q 0.95 on
 (−0.082, −0.070, −0.046).
 
 ## Judge leaderboard
@@ -106,7 +106,7 @@ the error per device follows the cost profile: device 3 ran about 1.4 times fast
 
 ## Decision overhead (E7)
 
-decide() per call, median / 95th percentile, from the E6 sessions: device 0 0.004 / 0.027 ms, device 1
+decide() per call of the four fixed rules that ran in the E6 sessions, median / 95th percentile: device 0 0.004 / 0.027 ms, device 1
 0.005 / 0.021 ms, device 2 0.008 / 0.014 ms, device 3 0.014 / 0.204 ms. Piggybacked state is 0.04 % of
 reply bytes overall. On the Mac with synthetic worlds, CAVE-D's decide() takes 0.399 ms (median) at 7
 cameras and 1.391 ms at 128 cameras, with peak memory 4.5–6.4 MB.
@@ -124,3 +124,21 @@ B2a verdicts hold in both variants, and B3 becomes not evaluable in both.
 
 With 5, 6 and 7 devices (copies of measured devices), CAVE-D minus the best fixed rule has the same
 sign at every N as at N = 4, in both tracks and in every information condition of the concurrent part.
+
+## Exploratory analyses X3 to X7
+
+Added after all other results; the design was written down first (docs/records/exploratory_x3_x7.md). They change no
+confirmatory result. "Pays" means that the 95 % interval of the gain over no-ask lies above 0. Full tables:
+docs/records/v2_runs.md §11.
+
+- **What the perfect judge knows (X3).** A perfect judge that accepts everyone who matches the description makes asking
+  pay for no policy at any q (best fixed rule at q = 1: +0.044 [−0.025, +0.130]). The threshold above is that of a judge
+  that recognises the target person.
+- **The two error rates apart (X4).** At λ 0.005 asking pays up to a false-positive rate between 0.005 and 0.05, depending on
+  the policy and the true-positive rate.
+- **Other utilities (X5).** With each utility entry scaled by 0.5 or 1.5, the smallest q that pays stays between 0.9 and 1.
+- **Live state under load (X6).** CAVE-D beats the offline latency profile in 42 of 48 cells. State shared in replies helps in 6
+  and hurts in 12. One cause is that CAVE-D's uncertainty about an old queue report grows without a cap.
+- **Operating points (X7).** At a true-positive rate of 0.985 the lowest false-positive rate of the eight judges is 0.856.
+- **Registered check of the 0.02 line on test.** One free think ask at a false-positive rate of 0.02 gains +0.007
+  [−0.006, +0.027] on unique-or-absent episodes and +0.048 [+0.011, +0.085] on all episodes.

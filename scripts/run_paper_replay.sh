@@ -5,13 +5,13 @@
 #   scripts/fetch_data.sh               # released inputs → data/ (no archives needed)
 #   scripts/run_paper_replay.sh [THREADS]
 #
-# Writes data/results/<config>/ for the 46 configs below; scripts/reproduce_paper.sh then reads them
+# Writes data/results/<config>/ for the 104 configs below; scripts/reproduce_paper.sh then reads them
 # when called as REPRODUCE_FROM=data/results scripts/reproduce_paper.sh. Every run is deterministic given its seed and
 # independent of the thread count, so the CSV files must equal the released archives byte for byte.
 #
 # Machine time on the authors' Mac (M1 Pro, 10 cores, 9 threads, partly alongside other jobs):
-# main runs ≈ 5.5 h, sensitivity ≈ 12 h, device 3 what-if ≈ 1 h, X1 ≈ 0.75 h, X2 ≈ 0.6 h; about 20 h in all,
-# and about 23 GB of CSV output.
+# main runs ≈ 5.5 h, sensitivity ≈ 12 h, device 3 what-if ≈ 1 h, X1 ≈ 0.75 h, X2 ≈ 0.6 h, X3–X6 ≈ 5 h;
+# about 26 h in all, and about 26 GB of CSV output.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 T=${1:-$(( $(sysctl -n hw.ncpu 2>/dev/null || nproc) - 1 ))}
@@ -39,4 +39,9 @@ for c in v2_sens_C1_mini_fast_truth v2_sens_C1_mini_fast_both v2_sens_E3C_mini_f
 for c in v2_trackC_q0.95 v2_trackC_q0.99; do run $c; done
 # X2, scale-out at λ 0.005 / 0.05 (§10.3, added in v1.1)
 run x2_scale_trackC
+# X3–X6, exploratory (§11). The inputs of X3 and X4 are built from the released data (about 1 min).
+if [[ ! -f data/wildtrack/x4_rates/t0.985_f0.1/judge.json || ! -f data/wildtrack/x3_attr/q1/judge.json ]]; then
+  PYTHONPATH=analysis "${PY:-.venv/bin/python}" scripts/x_inputs.py x3 x4
+fi
+for c in $(cd configs && ls x3_*.json x4_*.json x6_*.json x5_*.json | sed 's/\.json$//'); do run $c; done
 echo "== all done"

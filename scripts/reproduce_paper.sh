@@ -65,6 +65,15 @@ $PY scripts/v2_x1_threshold.py --out $O/v2_x1 --judges $O/v2_judges/judges.json 
   0.5=$R/v2_trackC_q0.5 0.75=$R/v2_trackC_q0.75 0.9=$R/v2_trackC_q0.9 \
   0.95=$R/v2_trackC_q0.95 0.99=$R/v2_trackC_q0.99 1=$R/v2_trackC_q1
 
+step "exploratory analyses X3-X7 and facts quoted in the paper"
+$PY scripts/x_report.py x7 --runs $R --out $O/x_report
+if [[ -d $R/x6_state_trackC ]]; then
+  $PY scripts/x_report.py x3 x4 x5 x6 --runs $R --out $O/x_report
+else
+  echo "X3-X6: no runs in $R (not in this data release); scripts/run_paper_replay.sh creates them"
+fi
+for s in x_facts x_dev_test x_retrieval; do $PY scripts/$s.py $O/x_report > /dev/null; done
+
 step "device experiments: E1, E6, E7"
 $CA report e1 --sessions data/runs/*-E1-* --out $O/e1
 $CA report e6 --sessions data/runs/*-E6-* --sim-root data/results/validate --out $O/e6

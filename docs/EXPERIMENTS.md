@@ -40,6 +40,11 @@ minus the policy's.
 | Device 3 service-time what-if | Replay | `configs/v2_sens_{C1,E3C}_mini_fast_*.json` | `v2_sensitivity.py`, `v2.b3` |
 | X1, threshold location (q 0.95, 0.99) | Replay | `configs/v2_trackC_q0.95.json`, `q0.99.json` | `scripts/v2_x1_threshold.py` |
 | X2, scale-out at λ 0.005 / 0.05 (descriptive, added in v1.1) | Replay | `configs/x2_scale_trackC.json` | `report scale`, `scripts/paper_figures_appendix.py` |
+| X3, perfect judge that knows only the description (exploratory) | Replay | `configs/x3_attr_q*.json` (6) | `scripts/x_report.py x3` |
+| X4, true-positive and false-positive rate apart (exploratory) | Replay | `configs/x4_t*_f*.json` (15) | `scripts/x_report.py x4` |
+| X5, the threshold under other utilities (exploratory) | Replay | `configs/x5_u_*.json` (36) | `scripts/x_report.py x5` |
+| X6, live device state under load (exploratory) | Replay | `configs/x6_state_trackC.json` | `scripts/x_report.py x6` |
+| X7, judges at other operating points (exploratory) | analysis | | `scripts/x_report.py x7` |
 | E1, device measurements | devices | `cave_analysis schedules e1p1 … e1local` | `report e1` |
 | E6, closed loop and simulator fidelity | devices + Replay | `schedules e6`, `validate-config` | `report e6`, `scripts/v2_e6_queue.py` |
 | E7, decision overhead | devices, Mac | any E6 session; `cave-replay decide-beliefs`, `bench-decide` | `report e7` |

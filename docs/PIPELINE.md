@@ -101,6 +101,7 @@ $CA obs-model    --dir $D                         # obs_model.json (+ .diag.json
 $CA replay-bank  --dir $D                         # replay_bank.jsonl, Track R
 $CA track-c      --dir $D --out $D/track_c --q 0 0.5 0.75 0.9 1      # Track C (q = 0 must equal Track R)
 $CA track-c      --dir $D --out $D/track_c --q 0.95 0.99             # X1
+PYTHONPATH=analysis .venv/bin/python scripts/x_inputs.py x3 x4        # X3 and X4 (exploratory)
 $CA scale-worlds --world $D/world.json --out-dir $D/scale            # N = 5, 6, 7
 .build/release/cave-replay decide-beliefs --config configs/e2_main.json --out $D/decide_beliefs.json   # E7
 $CA pack --dir $D --cost-init data/profiles/cost_init.json           # re-pack with obs model, costs, beliefs
@@ -121,7 +122,7 @@ $CA track-c   --dir $D --out $D/track_c_m2 --q 1 --m 2
 .build/release/cave-replay inspect --config configs/v2_trackR.json
 .build/release/cave-replay check-scale --config configs/e2_scale.json \
     --ref configs/e2_main.json --ref configs/e3_concurrency.json --max-episodes 50   # N = 4 reproduces the reference
-scripts/run_paper_replay.sh                         # all 46 runs → data/results/<config>/
+scripts/run_paper_replay.sh                         # all 104 runs → data/results/<config>/
 ```
 
 ## 6. Reports

@@ -1,0 +1,105 @@
+{
+ "name": "x3_attr_q0.5",
+ "inputs": {
+  "episodes": "data/wildtrack/episodes.jsonl",
+  "bank": "data/wildtrack/x3_attr/q0.5/replay_bank.jsonl",
+  "obs_model": "data/wildtrack/x3_attr/q0.5/obs_model.json",
+  "testbed": "data/profiles/testbed.json",
+  "world": "data/wildtrack/world.json",
+  "cost_init": "data/profiles/cost_init.json"
+ },
+ "split": "test",
+ "mode": "isolated",
+ "lambdas": [
+  0.005,
+  0.05
+ ],
+ "mu": 0,
+ "tmax_s": [
+  5
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "policies": [
+  {
+   "name": "reference",
+   "kind": "reference",
+   "cost": "oracle",
+   "ref_budget": 3,
+   "ref_l": 6
+  },
+  {
+   "name": "caved",
+   "kind": "caved",
+   "cost": "state"
+  },
+  {
+   "name": "caved_bytes",
+   "kind": "caved",
+   "cost": "bytes"
+  },
+  {
+   "name": "always_think",
+   "kind": "always_think",
+   "cost": "state"
+  },
+  {
+   "name": "always_show",
+   "kind": "always_show",
+   "cost": "state"
+  },
+  {
+   "name": "probe_topk",
+   "kind": "probe_topk",
+   "cost": "state",
+   "top_cams": 2
+  },
+  {
+   "name": "fastest",
+   "kind": "fastest",
+   "cost": "state"
+  },
+  {
+   "name": "local_only",
+   "kind": "local_only",
+   "cost": "state"
+  },
+  {
+   "name": "threshold",
+   "kind": "threshold",
+   "cost": "state",
+   "theta": 0.7
+  },
+  {
+   "name": "always_think_dl",
+   "kind": "always_think",
+   "cost": "state",
+   "deadline_aware": true
+  },
+  {
+   "name": "always_show_dl",
+   "kind": "always_show",
+   "cost": "state",
+   "deadline_aware": true
+  },
+  {
+   "name": "probe_topk_dl",
+   "kind": "probe_topk",
+   "cost": "state",
+   "top_cams": 2,
+   "deadline_aware": true
+  },
+  {
+   "name": "fastest_dl",
+   "kind": "fastest",
+   "cost": "state",
+   "deadline_aware": true
+  }
+ ],
+ "record_asks": false
+}

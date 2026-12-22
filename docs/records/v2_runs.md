@@ -607,3 +607,90 @@ From data/results/e1/p1_placement_by_network.csv (E1 P1 sessions, responder upli
 judgment (T4) in 10 / 9 / 9 of 12 ordered pairs. S2 median time changes against unshaped by median −0.4 %
 (max |6.5 %|) at 20 Mbit/s and +2.5 % (max |12.0 %|) at 5 Mbit/s. Figure figA9_network.pdf
 (`scripts/paper_figures_appendix.py` a9).
+
+## 11 Exploratory analyses X3–X7 (post hoc; 2026-12-22)
+
+Design fixed beforehand in exploratory_x3_x7.md (commit 3fdbc28; X7 had been computed at that commit, the X3–X6
+runs had started and were unread). Not part of any confirmatory rule; B1–B3, the registered q* and all earlier
+results are unchanged. Inputs `scripts/x_inputs.py`, configs `scripts/make_x_configs.py`, runs
+`scripts/run_paper_replay.sh` (58 of 58 finished, 2026-12-22 18:34–23:38; the simulator binary of E6 and X1,
+SHA-256 6d45fd007d83…), reports `scripts/x_report.py` → data/results/x_report/x3…x7.{md,csv}. Checks: the reduced grid
+reproduces the old q 0.95 rows of the first 60 episodes exactly; the report code reproduces X1 at q 0.95 with
+difference 0; X6 reproduces the `caved` cells of v2_e3_trackC. "Pays" = 95 % interval of policy − no-ask above 0.
+
+**X3, perfect judge that only knows the description (λ 0.005).** Asking pays for no policy at any q.
+
+| q | caved − no-ask | reference − no-ask | best fixed − no-ask |
+|---|---|---|---|
+| 0.95 | −0.010 [−0.035, +0.018] | +0.028 [−0.019, +0.089] | +0.037 [−0.025, +0.114] |
+| 0.99 | +0.004 [−0.038, +0.057] | +0.029 [−0.022, +0.091] | +0.042 [−0.024, +0.127] |
+| 1 | −0.002 [−0.046, +0.050] | +0.042 [−0.019, +0.118] | +0.044 [−0.025, +0.130] |
+
+At q 1 this judge has FPR 0 on unique-or-absent episodes (the leaderboard subset) and 0.103 on all episodes.
+So the threshold of X1 is that of a judge that recognises the target person, and an FPR of 0.02 on the
+leaderboard subset is not sufficient for asking to pay. The intervals do not exclude a small gain.
+Follow-up after seeing this (not in the design), q 1, always_think − no-ask: identity judge +0.279
+[+0.212, +0.347] on look-alike episodes and +0.128 [+0.013, +0.240] on unique-or-absent; description judge
++0.023 [−0.055, +0.108] and +0.054 [−0.024, +0.163].
+
+**X4, TPR and FPR apart (λ 0.005).** Largest FPR (grid 0.005–0.10) at which asking pays:
+
+| TPR | caved | reference | best fixed |
+|---|---|---|---|
+| 0.80 | 0.005 | 0.02 | 0.02 |
+| 0.90 | 0.01 | 0.05 | 0.02 |
+| 0.985 | 0.01 | 0.02 | 0.05 |
+
+The boundary moves mainly with FPR: for the best fixed rule the gain falls from +0.135 to +0.011 between FPR
+0.005 and 0.05 at TPR 0.80, and rises only from +0.080 to +0.114 between TPR 0.80 and 0.985 at FPR 0.02. At TPR
+0.80, the leaderboard's operating point, the reference and the best fixed rule pay at FPR 0.02. At λ 0.05 nothing pays.
+
+**X5, other utilities (λ 0.005).** Smallest q that pays: between 0.9 and 1 in all twelve variants. It is 0.95 for
+the reference in 8 and for the best fixed rule in 7 of 12, and 0.99 for caved in 7 of 12. Halving the reward of a
+correct dispatch moves all three to 1, raising it by half moves all three to 0.9. At λ 0.05 only one cell pays (hit
++50 %, best fixed rule, q 1).
+In X4 at FPR 0.02 `caved_bytes` beats `caved` at every TPR (−0.041 to −0.051, intervals below 0), so the
+reversal of X1 at q 0.95 (−0.052) is not a single odd cell.
+
+**X6, live state under load (Track C q 1, 48 cells per contrast).**
+
+| contrast | intervals above 0 | below 0 | range of the difference |
+|---|---|---|---|
+| caved − caved_static, both piggyback | 42 | 1 | −0.077 to +0.259 |
+| caved: oracle − none | 21 | 0 | −0.002 to +0.045 |
+| caved: piggyback − none | 6 | 12 | −0.074 to +0.014 |
+
+Under load, adapting the cost online beats an offline profile, mostly because the static variant keeps
+asking until every query times out. State shared in replies does not help reliably and hurts with one asker at
+low rates. Cause (follow-up, code read): `CostModel.queue` gives a reported queue a standard deviation of 0.2 ms
+per ms of age without a cap; after a report has aged for tens of seconds no judgment passes the deadline
+constraint, the policy stops asking and never receives a fresh report. With one asker at rate 0.02 and λ 0.05
+it asks in 0–1 of 67–77 queries per seed under piggyback, against 62–76 under none. This is the registered design, not
+changed. It affects concurrent runs only; every isolated query starts without reports. B3 (four askers, rate
+0.2) stands as registered but is subject to the same effect.
+
+**X7, operating points.** At TPR 0.985 the lowest FPR of the eight judges is 0.856 (43 × the line). At FPR ≤ 0.02
+the best TPR is 0.256. MobileCLIP-S2 similarity as a judge: AUROC 0.477 [0.415, 0.538] on unique-or-absent.
+
+## 12 Facts quoted in the paper (post hoc; 2026-12-22, `scripts/x_facts.py` → data/results/x_report/facts.json)
+
+- Device answers against the judgment record (E6 sessions of always_think and fastest, remote judgments): iPad Air
+  5 224 of 5 248 the same, iPhone Air 10 813 of 10 900, iPhone 13 mini 939 of 952; together 16 976 of 17 100, 99.3 %.
+  The Mac made the record and agrees in all 2 936. 48 answers have no entry in the record (local crops outside it).
+- Placement with equal crops (E1 P1, 1, 2 or 4 crops on both sides): the crop request is faster in 6 of 12 pairs at
+  every count, exactly the pairs whose asker is the faster device.
+- Splits: 119 / 12 / 24 people as present targets in train / dev / test, none shared, no frame shared. The 450
+  present-target test queries concern 24 people; the five most frequent supply 220 of them.
+- E7 medians from the E6 logs (§10) are those of the four fixed rules that ran there (37 962 decide records, none
+  of CAVE-D). CAVE-D's own decide() takes 0.399 ms on the Mac and 0.372 ms on the iPhone 13 mini at 7 cameras (§3, §10.3).
+- Herding p95 ratios to two decimals: 4.54 / 2.94 / 1.18 before and 4.46 / 2.88 / 1.15 after capping at the deadline.
+- iPhone 13 mini, median per crop at thermal level 2: 4 435 ms in the battery burn (E1 P4), 2 057 ms in E6 on a
+  charger. The level-2 profile comes mostly from the battery sessions, the likely reason for the 1.4× gap.
+- Dev against test, one definition (identity truth, unique-or-absent, `scripts/x_dev_test.py`): AUROC falls for all seven
+  judges with both banks. Qwen3-VL-2B 0.836 → 0.746, 4B 0.836 → 0.737, 8B 0.835 → 0.723, LFM2.5-VL-1.6B 0.784 → 0.666, 3B 0.835 → 0.744,
+  FastVLM-0.5B 0.666 → 0.612, 1.5B 0.679 → 0.668. (The admission values 0.780 / 0.846 of data_prep.md use attribute truth on all
+  dev queries and are not comparable with the test leaderboard.) Five of the seven fall by 0.09 to 0.12.
+- Retrieval against chance (2026-12-23, `scripts/x_retrieval.py` → data/results/x_report/retrieval.json), test split: a visible target
+  is among the top 4 in 30.4 % of 1 742 views, against 20.5 % for four random boxes of the view (difference 9.9 points
+  [3.5, 16.6], cluster bootstrap). Per query, any camera: 68.0 % against 55.8 % (12.2 points [2.3, 22.1]). Dev views: 43.5 % against
+  24.9 %. So the retrieval is weak but better than chance. The AUROC 0.477 of X7 covers only the four crops already chosen.

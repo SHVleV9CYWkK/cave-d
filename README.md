@@ -38,7 +38,7 @@ make paper         # recompute every table and figure into data/reproduced/ (abo
 
 `make paper` unpacks the released Replay results, deletes their report folders, recomputes every report
 (the registered confirmatory report, per-track reports, the judge leaderboard, sensitivity, the Track R
-decomposition, the X1 extension, and the E1, E6 and E7 device reports), redraws the data figures of
+decomposition, the X1 extension, the exploratory analyses X3 to X7, and the E1, E6 and E7 device reports), redraws the data figures of
 the paper and its appendix into `data/reproduced/figures/` (`scripts/paper_figures.py`,
 `scripts/paper_figures_appendix.py`; Figures 1 and 2 are drawn by hand), and then compares every
 reproduced table with the released one (`scripts/compare_results.py`). The released summaries in
@@ -49,13 +49,13 @@ which is not released; it is skipped.
 
 ```bash
 make data          # the inputs are enough: scripts/fetch_data.sh --no-archives (≈ 0.4 GB)
-make replay-all    # all 46 simulator runs → data/results/<config>/
+make replay-all    # all 104 simulator runs → data/results/<config>/
 REPRODUCE_FROM=data/results scripts/reproduce_paper.sh
 ```
 
 Machine time on the authors' Mac (M1 Pro, 10 cores, 9 threads): about 5.5 h for the pre-registered
-runs, 12 h for the sensitivity runs, 1 h for the device 3 what-if, 45 min for X1 and 35 min for X2, so roughly 21 hours
-in all, with about 23 GB of output. Every run is deterministic given its seed and independent of the
+runs, 12 h for the sensitivity runs, 1 h for the device 3 what-if, 45 min for X1, 35 min for X2 and 5 h for X3 to X6, so roughly 26 hours
+in all, with about 26 GB of output. Every run is deterministic given its seed and independent of the
 thread count, so the output must equal the released archives.
 
 Going back further (rebuilding crops, embeddings, Evidence Banks and device measurements from the raw
@@ -136,7 +136,8 @@ With real on-device judges, no cost model changes a decision: the evidence is no
 takes (confirmatory B1). With perfect evidence, CAVE-D beats the byte and token cost models at
 λ = 0.05 per second but not at λ = 0.005 (B2a and B2b fail as registered). CAVE-D gains over not asking
 only once the evidence is about as good as a judge with a false-positive rate of 0.02, while the best
-on-device judge has 0.42 at a true-positive rate of 0.8. The simulator matches the devices within 0.9–1.8 %
+on-device judge has 0.42 at a true-positive rate of 0.8. This threshold assumes a judge that recognises the target person
+(exploratory analysis X3). The simulator matches the devices within 0.9–1.8 %
 median error on all 24 closed-loop sessions. Numbers and caveats: [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Repository layout

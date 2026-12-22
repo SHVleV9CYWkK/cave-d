@@ -32,10 +32,12 @@ Reproduction scripts (no devices needed):
 | `fetch_data.sh [--no-archives]` | download the released data into `data/` and verify `SHA256SUMS` |
 | `rebuild_crops.py --wildtrack DIR` | rebuild the WildTrack crops from the original dataset and verify them by checksum |
 | `reproduce_paper.sh` | recompute every table and figure from the released data and compare with the released summaries |
-| `run_paper_replay.sh [THREADS]` | re-run all 45 Replay simulations of the paper (about 20 h) |
+| `run_paper_replay.sh [THREADS]` | re-run all 104 Replay simulations of the paper (about 26 h) |
 | `compare_results.py` | compare two result trees table by table (used by `reproduce_paper.sh`) |
 | `make_v2_configs.py` | write every `configs/v2_*.json` from the three base configs |
 | `v2_sensitivity.py`, `v2_decomposition.py`, `v2_x1_threshold.py`, `v2_e6_queue.py`, `v2_mini_fast_profiles.py` | appendix analyses (docs/records/v2_runs.md §9–§10) |
+| `x_inputs.py`, `make_x_configs.py`, `x_report.py` | inputs, configs and reports of the exploratory analyses X3 to X7 (§11) |
+| `x_facts.py`, `x_dev_test.py`, `x_retrieval.py` | small facts quoted in the paper (§12) |
 | `paper_figures.py`, `paper_figures_appendix.py` | data figures of the paper and its appendix (used by `reproduce_paper.sh`; a figure whose inputs are missing, such as the MultiviewX ROC or the X2 scale-out, is skipped) |
 
 Typical preparation (testbed ids: 0 Mac, 1 iPad Air, 2 iPhone Air, 3 iPhone 13 mini):

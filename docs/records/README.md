@@ -7,7 +7,8 @@ traced to a configuration, an input hash and a run.
 |---|---|
 | `prereg.md` | The pre-registration, byte for byte as frozen (see below). Version 2 is the plan this release reports; version 1 is kept below it as the earlier record. |
 | `prereg_summary.md` | A readable summary of version 2. It does not replace prereg.md. |
-| `v2_runs.md` | Every run under version 2, in order: inputs and their hashes, Replay runs, leaderboard banks, reports, sensitivity analyses, E6 and E7 on the devices, and the X1 extension. |
+| `v2_runs.md` | Every run under version 2, in order: inputs and their hashes, Replay runs, leaderboard banks, reports, sensitivity analyses, E6 and E7 on the devices, the X1 and X2 extensions, the exploratory analyses X3 to X7 (§11) and the facts quoted in the paper (§12). |
+| `exploratory_x3_x7.md` | The design of the exploratory analyses X3 to X7, written before their inputs were built. |
 | `deviations.md` | Every change to the plan, with its reason and what had been seen when it was decided. |
 | `exclusions.md` | Excluded device sessions. |
 | `run_log.csv` | One row per device session that is part of the results (G0, E1, E6): date, OS versions, room temperature, power, network, build, model hashes, anomalies. |
@@ -39,4 +40,5 @@ E1 to E7 are the experiment numbers of the original plan. In this release E1 (de
 E6 (closed loop on the devices, simulator fidelity) and E7 (decision overhead) are reported; E2 and E3
 became the benchmark tracks of version 2; E4 and E5 were not run. G0 to G2 were internal readiness gates.
 B1, B2a, B2b and B3 are the confirmatory questions of version 2, q\* is the evidence-quality threshold,
-and X1 is the descriptive extension of the q grid (v2_runs.md §10.2).
+X1 is the descriptive extension of the q grid (v2_runs.md §10.2), X2 the scale-out at lower time prices (§10.3), and X3 to X7
+are exploratory analyses added after all other results (§11).

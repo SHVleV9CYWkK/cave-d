@@ -13,7 +13,7 @@ help:
 	@echo "data         download the released data into data/ and verify checksums"
 	@echo "crops        rebuild WildTrack crops from the original dataset (WILDTRACK=/path/to/Wildtrack)"
 	@echo "paper        recompute every table and figure of the paper from the released data"
-	@echo "replay-all   re-run every Replay simulation of the paper from scratch (about 20 h)"
+	@echo "replay-all   re-run every Replay simulation of the paper from scratch (about 26 h)"
 	@echo "device       build CaveDevice and cave-bank (fetches MLX)"
 
 venv:

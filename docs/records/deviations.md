@@ -3,7 +3,7 @@
 Every change to the plan, in the order it was made, with its reason and with what the authors had seen
 when they decided. Rows before 2026-12-13 predate the first frozen pre-registration (`prereg-v1`); they
 change the design of E1, the device measurement study. The 2026-12-16 row is the repositioning into a
-benchmark study (`prereg-v2`, the plan this release reports). The four rows from 2026-12-17 on were made
+benchmark study (`prereg-v2`, the plan this release reports). The rows from 2026-12-17 on were made
 after test-split results existed and say so.
 
 Devices are named by id and model class: 0 Mac (Qwen3-VL-8B), 1 iPad Air (4B), 2 iPhone Air (4B),
@@ -37,6 +37,7 @@ Devices are named by id and model class: 0 Mac (Qwen3-VL-8B), 1 iPad Air (4B), 2
 | 2026-12-18 | E6 device memory fix: inference runs on an executor that drains its autorelease pool after each job; pending jobs are dropped when a session stops. **E6 was then re-run in full on build 8e94d1a; the five round-1 sessions that had passed on the earlier build are not analysed.** | Device 3 was terminated for lack of memory in three sessions; the leak came from the tokenizer's autoreleased objects. Per-crop service time at thermal level 0 was unchanged after the fix. Decided after reading only session checks, memory samples and logs; no E6 analysis had been run. | none |
 | 2026-12-19 | E6 policy ranking: `report e6` first ranked policies by mean net value J; changed back to the registered metrics (mean completion time, timeout rate), with J kept as an unregistered extra. | The report code did not match the plan; found when reading the E6 report, after the E6 data. The acceptance criterion (median error ≤ 10 %) is unaffected. By timeout rate the rankings agree; by mean completion time they do not (v2_runs.md §10). | none |
 | 2026-12-19 | X1 (descriptive, appendix): Track C also run at q 0.95 and 0.99. | The registered q grid put q\* at λ 0.005 at its last point (q = 1). Added after the test results were read. It changes no confirmatory question, no registered q\* and no existing config or input. | none |
+| 2026-12-22 | Exploratory analyses X3–X7, added after all results in response to feedback on the paper draft (design fixed beforehand in exploratory_x3_x7.md): X3 perfect judge that knows only the description; X4 true-positive and false-positive rate varied separately; X5 the evidence-quality threshold under the registered ±50 % utility variants; X6 live device state against an offline profile under load, λ 0.005 and 0.05; X7 the retrieval score as a judge and all judges at further operating points | The feedback asked whether the threshold depends on the identity oracle, on TPR or FPR, and on the utilities, and whether live state ever matters. Descriptive only, all to be reported whatever they show. B1–B3, the registered q*, and every existing config, input and result stay unchanged (new names, scripts and folders only) | none |
 
 Two further additions after the test results are descriptive and touch no confirmatory result: the
 sensitivity configs (registered in prereg.md §6 but generated on 2026-12-17, after the confirmatory
