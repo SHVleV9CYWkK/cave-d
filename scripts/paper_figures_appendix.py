@@ -97,7 +97,7 @@ def a1(out: Path) -> dict:
     for z in zones["zones"]:
         x0, x1 = z["ymin"] / 100, z["ymax"] / 100
         ax3.axvline(x0, color=BLUE, linewidth=0.6)
-        ax3.text((x0 + x1) / 2, z["xmax"] / 100 + 0.35, f"Z{z['id']}", ha="center", va="bottom", fontsize=6.5,
+        ax3.text((x0 + x1) / 2, z["xmax"] / 100 + 0.35, f"Z{z['id'] + 1}", ha="center", va="bottom", fontsize=6.5,
                  fontweight="bold", color=BLUE)
         cams = cov[str(z["id"])]
         ax3.text((x0 + x1) / 2, z["xmin"] / 100 - 0.35, str(len(cams)), ha="center", va="top", fontsize=6.5,
@@ -112,7 +112,7 @@ def a1(out: Path) -> dict:
     ax3.set_ylabel("across (m)")
     ax3.set_yticks([-2, 0, 2, 4, 6, 8])
     cb = fig.colorbar(hb, ax=ax3, pad=0.01, fraction=0.03)
-    cb.set_label("detections (log)", fontsize=6)
+    cb.set_label("annotated boxes (log)", fontsize=6)
     cb.ax.tick_params(labelsize=5.5)
     panel_title(ax3, "c", "Zones on the ground plane")
     fig.savefig(out / "figA1_data.pdf")
@@ -313,11 +313,12 @@ def a4(out: Path) -> dict:
         ax.set_xticks(x)
         ax.set_xticklabels(["real\njudges"] + [f"{l}\n{eq.loc[float(l), 'fpr_unique_or_absent']:.3f}" for l in labs[1:]],
                            fontsize=6.3)
-        ax.set_xlabel("controlled judge accuracy q (second line: equivalent FPR)")
+        ax.set_xlabel("evidence quality q (second line: equivalent FPR)")
         ygrid(ax)
         panel_title(ax, letter, f"λ = {lam:g}/s")
-        i95 = labs.index("0.95")
-        ax.axvspan(i95 - 0.5, i95 + 0.5, color="#F2F2F2", zorder=0)
+        if lam == 0.005:  # asking pays from q 0.95 on only at the low price of time
+            i95 = labs.index("0.95")
+            ax.axvspan(i95 - 0.5, i95 + 0.5, color="#F2F2F2", zorder=0)
     axes[0].set_ylabel("requests per query")
     handles = [plt.Rectangle((0, 0), 1, 1, color=MODE_COLOR[k], label=MODE_NAME[k]) for k in ("P", "T", "S")]
     handles += [plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor=MUTED, label="left bar: our policy"),
