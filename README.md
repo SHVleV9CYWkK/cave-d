@@ -1,6 +1,6 @@
 # CAVE-D
 
-CAVE-D (Cost-Aware Value of Evidence, Decentralized) is a benchmark for decision-aware evidence
+CAVE-D (Cost-Aware Value of Evidence for Decentralised Agents) is a benchmark for cost-aware evidence
 acquisition by agents on heterogeneous personal devices. Each agent runs a vision-language model on its
 own Apple device and sees part of a multi-camera scene. To answer a query ("where is the person in a
 blue jacket with a backpack?") an agent decides whom to ask, where the inference runs (the camera's
@@ -14,8 +14,8 @@ the real devices; 24 closed-loop sessions validate the simulator against them.
 
 This repository holds the code, the experiment configs and the experiment records. The data are
 released separately (Hugging Face: <https://huggingface.co/datasets/Huey-Bai/cave-d>; Zenodo, all versions: <https://doi.org/10.5281/zenodo.25407813>). The paper:
-Jiahui Bai, Hai Dong, A. K. Qin and Pengkun Ren, *CAVE-D: A Benchmark for Decision-Aware Evidence
-Acquisition by Decentralized Agents on Heterogeneous Personal Devices*.
+Jiahui Bai, Hai Dong, A. K. Qin and Pengkun Ren, *CAVE-D: A Benchmark for Cost-Aware Evidence
+Acquisition by Agents on Heterogeneous Personal Devices*.
 
 ## Quick start
 

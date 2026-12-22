@@ -8,7 +8,7 @@ A datasheet for the CAVE-D data release, following the questions of "Datasheets 
 
 ## Motivation
 
-**Purpose.** CAVE-D is a benchmark for decision-aware evidence acquisition: an agent on one personal
+**Purpose.** CAVE-D is a benchmark for cost-aware evidence acquisition: an agent on one personal
 device must decide whom to ask among peer devices, where the vision-language inference runs, and when to
 stop asking, when the cost of evidence depends on which device computes, its queue and its heat. The
 data let others evaluate acquisition policies offline, in a simulator driven by measured device

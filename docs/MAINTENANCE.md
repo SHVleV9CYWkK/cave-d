@@ -10,9 +10,11 @@ of both with a DOI
 one; each version also has its own DOI, listed on the Zenodo record. The Zenodo records are the
 permanent copy: if the GitHub or Hugging Face copy moves, every version stays available there.
 
-**Versions.** The paper's version is v1.1 (code tag `v1.1`, dataset revision tagged `v1.1`, Zenodo
-version 1.1). v1.0 (2026-12-20) stays available on all three platforms. Later changes get a new version with a changelog entry; earlier versions stay available on
-all three platforms. Every file in a version is listed in `SHA256SUMS`.
+**Versions.** The paper's version is v1.1.2 (code tag `v1.1.2`, Zenodo version 1.1.2). Its data files
+are those of v1.1 (dataset revision tagged `v1.1`); only the dataset card and the citation title
+changed. v1.0 (2026-12-20) and v1.1 (2026-12-22) stay available, and the code tag `v1.1.1` changed
+only the figure script. Later changes get a new version with a changelog entry on the Zenodo record;
+earlier versions stay available. Every file in a version is listed in `SHA256SUMS`.
 
 **What may change.** Corrections of errors in the data or code (with a changelog entry that says which
 results, if any, they affect), new policies or judges added as new files, and removal of material on

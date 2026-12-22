@@ -12,7 +12,7 @@ score per zone and uses no model.
 
 ## CAVE-D
 
-CAVE-D (Cost-Aware Value of Evidence, Decentralized) fuses answers with a tempered Bayesian update,
+CAVE-D (Cost-Aware Value of Evidence for Decentralised Agents) fuses answers with a tempered Bayesian update,
 computes the exact value of information of every candidate ask, and predicts each ask's completion
 time with a state-dependent cost model learned online from 10 bytes of device state piggybacked on
 every reply (queue, thermal level, per-crop time). It issues the group of asks with the highest
