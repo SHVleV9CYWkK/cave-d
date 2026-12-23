@@ -38,6 +38,8 @@ Reproduction scripts (no devices needed):
 | `v2_sensitivity.py`, `v2_decomposition.py`, `v2_x1_threshold.py`, `v2_e6_queue.py`, `v2_mini_fast_profiles.py` | appendix analyses (docs/records/v2_runs.md §9–§10) |
 | `x_inputs.py`, `make_x_configs.py`, `x_report.py` | inputs, configs and reports of the exploratory analyses X3 to X7 (§11) |
 | `x_facts.py`, `x_dev_test.py`, `x_retrieval.py` | small facts quoted in the paper (§12) |
+| `x_fusion.py`, `x_review.py` | the table on fusing probabilities, and follow-up numbers such as intervals by person and the price λ 0.02 (§13) |
+| `x_crop_size.py` | reruns three policies with the measured crop size (§13; needs the simulator, about 5 min; not part of `reproduce_paper.sh`) |
 | `paper_figures.py`, `paper_figures_appendix.py` | data figures of the paper and its appendix (used by `reproduce_paper.sh`; a figure whose inputs are missing, such as the MultiviewX ROC or the X2 scale-out, is skipped) |
 
 Typical preparation (testbed ids: 0 Mac, 1 iPad Air, 2 iPhone Air, 3 iPhone 13 mini):

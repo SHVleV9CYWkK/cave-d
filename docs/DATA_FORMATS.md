@@ -19,14 +19,16 @@ data/
 │   ├── track_c/q<q>/          Track C observation model and replay bank per q
 │   ├── track_c_m2/, sens/     sensitivity inputs (m = 2)
 │   ├── scale/                 world_n5/6/7.json
+│   ├── x3_attr/q<q>/, x4_rates/t<TPR>_f<FPR>/   inputs of the exploratory analyses X3 and X4
 │   ├── checksums/             wildtrack_raw.sha256 (3 214 dataset files), crops.sha256 (41 499 crops)
 │   └── logs/                  Evidence Bank generation logs
 ├── profiles/                  cost_init.json, testbed.json, kappa.json, sens/ (device 3 what-if)
 ├── profiles_fastvlm/          FastVLM cost model
 ├── runs/<session>/            device logs dev<d>.jsonl, session.json, controller.json, tables/*.parquet
 ├── results/                   summaries: v2_report, v2_judges*, v2_sensitivity, v2_sens_mini, v2_decomposition,
-│                              v2_x1, e1, e6, e6_queue, e7, e7_decide, validate*, v2_logs, <run>/report/
-├── archives/replay_results/   <run>.tar.zst: full Replay output of the 46 runs (unpack into data/results/)
+│                              v2_x1, x_report, e1, e6, e6_queue, e7, e7_decide, validate*, v2_logs, x_logs,
+│                              <run>/report/
+├── archives/replay_results/   <run>.tar.zst: full Replay output of the 104 runs (unpack into data/results/)
 ├── LICENSES/, LICENSE_MAP.csv per-file licences
 ├── SHA256SUMS                 every file above
 └── croissant.json             Croissant metadata

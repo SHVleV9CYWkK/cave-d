@@ -142,3 +142,16 @@ docs/records/v2_runs.md §11.
 - **Operating points (X7).** At a true-positive rate of 0.985 the lowest false-positive rate of the eight judges is 0.856.
 - **Registered check of the 0.02 line on test.** One free think ask at a false-positive rate of 0.02 gains +0.007
   [−0.006, +0.027] on unique-or-absent episodes and +0.048 [+0.011, +0.085] on all episodes.
+
+## Follow-up numbers
+
+Added last, from existing runs and logs (docs/records/v2_runs.md §13). They change no confirmatory result.
+
+- **An intermediate price.** With a perfect judge at λ 0.02, CAVE-D gains +0.103 [+0.032, +0.176] over no-ask and +0.042
+  [+0.013, +0.076] over the bytes cost model. `always_think` still leads by 0.025 [0.001, 0.046].
+- **Why `always_think` leads when time is cheap.** It also asks devices that CAVE-D skips as likely to be late; 29 % of the Mac's
+  answers still arrive in time. With CAVE-D's deadline check the rule earns 0.336, CAVE-D 0.333.
+- **Intervals by person.** Resampling the 49 people behind the 84 test clusters changes the verdict of none of 60 comparisons.
+- **Crop size.** A two-crop reply is about 25 KB. The policies plan with 30 000 bytes per crop. With the measured mean the bytes cost
+  model behaves exactly as before.
+- **Fusing probabilities (dev split).** Gain over no-ask +0.012 [−0.025, +0.053], against +0.431 [+0.322, +0.500] for a perfect judge.

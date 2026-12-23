@@ -694,3 +694,43 @@ the best TPR is 0.256. MobileCLIP-S2 similarity as a judge: AUROC 0.477 [0.415, 
   is among the top 4 in 30.4 % of 1 742 views, against 20.5 % for four random boxes of the view (difference 9.9 points
   [3.5, 16.6], cluster bootstrap). Per query, any camera: 68.0 % against 55.8 % (12.2 points [2.3, 22.1]). Dev views: 43.5 % against
   24.9 %. So the retrieval is weak but better than chance. The AUROC 0.477 of X7 covers only the four crops already chosen.
+
+## 13 Follow-up numbers quoted in the paper (post hoc; 2026-12-23, scripts `x_review.py`, `x_fusion.py`, `x_crop_size.py` → data/results/x_report/{review,fusion,crop_size}.json)
+
+Existing runs and logs only, except the crop-size rerun. No confirmatory result changes.
+
+- **Crop request size.** A two-crop reply (mode S, k = 2) is 24 540 bytes in the median (360 replies of E1 P1, unshaped; p5 20 812,
+  p95 29 592) and 24 414 in E6. The planning constant of world.json (`crop_bytes` 30 000 per crop)
+  is larger than the real crops.
+- **Effect of that constant.** The byte price γ_B (0.0926 ms per byte) was fitted with the mean crop of the E1 pack (11 922 bytes), but the
+  policies plan with 30 000 bytes per crop. Replay charges the real size of each crop. Rerun with `crop_bytes` 11 922 in world.json (`x_crop_size.py`; same binary
+  6d45fd007d83, same seeds, T_max 5 s, q 0.9, 0.95, 0.99 and 1, λ 0.005, 0.02 and 0.05): `caved_bytes` and `caved_tokens` are unchanged in every row. The mean
+  net of `caved` changes by at most 0.0005 (0 to 19 % of its rows). Nothing is replaced by this rerun.
+- **Token price.** Tokens are those that cross the network, not those a model processes: 1 for a score request, 1 per crop for a remote
+  judgment (4), 98 per crop for a crop request (196). γ_T = 11.7 ms per token, so a remote judgment costs 47 ms and a crop request 2.3 s. By bytes a
+  remote judgment costs about 6 ms. Both variants see a remote judgment as nearly free. At q 1 and T_max 5 s they
+  give the same net value in every row at every λ.
+- **Intervals by person.** The 84 test clusters (person × time block) belong to 49 people, 24 of them present targets. Bootstrap over people instead of
+  clusters, 60 contrasts (q 0.5, 0.75, 0.9, 0.95, 0.99 and 1; λ 0.005 and 0.05; caved, reference and best fixed rule against no-ask, caved against
+  caved_bytes and always_think): whether the interval excludes 0, and on which side, is the same in 60 of 60.
+- **Intermediate price, q 1, λ 0.02** (in the grid, not in B2): caved − no-ask +0.103 [+0.032, +0.176]; caved − caved_bytes +0.042 [+0.013, +0.076];
+  caved − always_think −0.025 [−0.046, −0.001]. At λ 0.01: +0.138 [+0.063, +0.218], +0.027 [−0.010, +0.070], −0.040 [−0.057, −0.021]. At q 0.95 and
+  0.99, λ 0.02, caved is not above caved_bytes (−0.023 [−0.111, +0.047] and −0.007 [−0.036, +0.027]) and not above no-ask (−0.018 [−0.042, +0.004] and
+  +0.032 [−0.013, +0.080]). No λ of the grid has caved above no-ask, caved_bytes and always_think at once.
+- **Why always_think leads at q 1, λ 0.005.** Share of its remote judgments that arrive in time, by owner: device 0 29 %, device 1 50 %, device 2 99 %,
+  device 3 0 %. caved skips asks that fail its deadline constraint (δ 0.1) and sends no remote judgment to devices 0 and 3. With the same constraint the
+  rule (always_think_dl) earns 0.336 against 0.333 for caved, difference −0.003 [−0.009, +0.000]; always_think − always_think_dl is +0.043 [+0.019, +0.065].
+- **P(yes) on the devices** (E6, as in §12, Qwen3-VL only): correlation with the record 0.999 (iPad Air), 0.998 (iPhone Air), 0.993 (iPhone 13 mini);
+  median absolute difference below 0.002, 95th percentile about 0.05.
+- **Coverage of the judgment record**: Qwen3-VL 2B / 4B / 8B on all three splits, LFM2.5-VL and FastVLM-0.5B / 1.5B on dev and test, FastVLM-7B on test
+  (dev: 1 018 of 10 688).
+- **Probability fusion (dev, `x_fusion.py`, the paper's table)**: gain over no-ask +0.012 [−0.025, +0.053] for probabilities, 0.000 for answers, +0.431 [+0.322, +0.500] for a perfect judge
+  (cluster bootstrap, 83 clusters). The gain of the probabilities is therefore not clear. The log posteriors and accuracies are
+  those of data_prep.md.
+- **Service time alone in E6**: simulated against real median of a four-crop judgment, device 0 +9 % (4.94 / 4.52 s), device 1 −9 % (6.15 / 6.77 s),
+  device 2 −6 % (3.56 / 3.81 s), device 3 +38 % (11.07 / 8.05 s). Queue waits amplify these differences.
+- **Power**: the three E1 P4 sessions ran on battery on all devices (session notes). In every other session behind the paper
+  (the other 24 Qwen3-VL E1 sessions and the 24 E6 sessions) all devices were on external power (run_log.csv, confirmed by the experimenter). For
+  E1-LT-fastvlm-1, which the paper does not use, no change of power was reported after the last battery session.
+- **Belief-model settings quoted in the paper**: score threshold τ_P = 150 on the 0–255 scale, cosine similarity 0.18, highest F1 (0.198) of the zone flags on
+  train; smoothing weight η = 2; α grid 0.2–1.0 in steps of 0.05, so the fitted 0.2 is its lower end.

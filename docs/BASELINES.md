@@ -27,8 +27,8 @@ against time.
 
 | Policy | What it does | Family of prior work it stands for |
 |---|---|---|
-| `caved_bytes` | CAVE-D with ask cost = γ · bytes sent | Collaborative perception, which prices communication by bandwidth or message size (for example When2com and Where2comm) |
-| `caved_tokens` | CAVE-D with ask cost = γ · tokens processed | Multi-agent LLM systems that budget by token count |
+| `caved_bytes` | CAVE-D with ask cost = γ · bytes sent between devices, planned with 30 000 bytes per crop (`crop_bytes` in `world.json`) | Collaborative perception, which prices communication by bandwidth or message size (for example When2com and Where2comm) |
+| `caved_tokens` | CAVE-D with ask cost = γ · tokens sent between devices, not tokens a model processes: 1 for a probe, 1 per crop for a think ask, 98 per crop for a show ask | Multi-agent LLM systems that budget by token count |
 | `caved_homog` | CAVE-D assuming every device is as fast as device 0, with no queues or heat | Schedulers that ignore device heterogeneity |
 | `caved_static` | CAVE-D with the device profiles measured offline (E1), ignoring queues and heat | Offloading based on offline latency profiles |
 | `fastest` | Think ask on every camera of the device with the lowest calibrated per-crop time | Greedy "send to the fastest device" offloading, which herds under load |

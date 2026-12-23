@@ -7,7 +7,7 @@ traced to a configuration, an input hash and a run.
 |---|---|
 | `prereg.md` | The pre-registration, byte for byte as frozen (see below). Version 2 is the plan this release reports; version 1 is kept below it as the earlier record. |
 | `prereg_summary.md` | A readable summary of version 2. It does not replace prereg.md. |
-| `v2_runs.md` | Every run under version 2, in order: inputs and their hashes, Replay runs, leaderboard banks, reports, sensitivity analyses, E6 and E7 on the devices, the X1 and X2 extensions, the exploratory analyses X3 to X7 (§11) and the facts quoted in the paper (§12). |
+| `v2_runs.md` | Every run under version 2, in order: inputs and their hashes, Replay runs, leaderboard banks, reports, sensitivity analyses, E6 and E7 on the devices, the X1 and X2 extensions, the exploratory analyses X3 to X7 (§11), the facts quoted in the paper (§12) and the follow-up numbers (§13). |
 | `exploratory_x3_x7.md` | The design of the exploratory analyses X3 to X7, written before their inputs were built. |
 | `deviations.md` | Every change to the plan, with its reason and what had been seen when it was decided. |
 | `exclusions.md` | Excluded device sessions. |

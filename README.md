@@ -15,7 +15,7 @@ the real devices; 24 closed-loop sessions validate the simulator against them.
 This repository holds the code, the experiment configs and the experiment records. The data are
 released separately (Hugging Face: <https://huggingface.co/datasets/Huey-Bai/cave-d>; Zenodo, all versions: <https://doi.org/10.5281/zenodo.25407813>). The paper:
 Jiahui Bai, Hai Dong, A. K. Qin and Pengkun Ren, *CAVE-D: A Benchmark for Cost-Aware Evidence
-Acquisition by Agents on Heterogeneous Personal Devices*.
+Acquisition by Decentralised Agents on Heterogeneous Personal Devices*.
 
 ## Quick start
 
@@ -32,13 +32,13 @@ make smoke         # synthetic end-to-end run: data → Replay → reports (abou
 ## Reproduce the paper's tables and figures from the released data
 
 ```bash
-make data          # download the released data into data/ and verify every checksum (≈ 1.5 GB)
+make data          # download the released data into data/ and verify every checksum (≈ 1.7 GB)
 make paper         # recompute every table and figure into data/reproduced/ (about 30 min)
 ```
 
 `make paper` unpacks the released Replay results, deletes their report folders, recomputes every report
 (the registered confirmatory report, per-track reports, the judge leaderboard, sensitivity, the Track R
-decomposition, the X1 extension, the exploratory analyses X3 to X7, and the E1, E6 and E7 device reports), redraws the data figures of
+decomposition, the X1 extension, the exploratory analyses X3 to X7, the probability-fusion table and the follow-up numbers, and the E1, E6 and E7 device reports), redraws the data figures of
 the paper and its appendix into `data/reproduced/figures/` (`scripts/paper_figures.py`,
 `scripts/paper_figures_appendix.py`; Figures 1 and 2 are drawn by hand), and then compares every
 reproduced table with the released one (`scripts/compare_results.py`). The released summaries in

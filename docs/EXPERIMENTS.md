@@ -45,6 +45,9 @@ minus the policy's.
 | X5, the threshold under other utilities (exploratory) | Replay | `configs/x5_u_*.json` (36) | `scripts/x_report.py x5` |
 | X6, live device state under load (exploratory) | Replay | `configs/x6_state_trackC.json` | `scripts/x_report.py x6` |
 | X7, judges at other operating points (exploratory) | analysis | | `scripts/x_report.py x7` |
+| Fusing probabilities instead of answers (exploratory, dev split) | analysis | | `scripts/x_fusion.py` |
+| Follow-up numbers: intervals by person, λ 0.02, late answers, P(yes) on the devices (post hoc) | analysis | | `scripts/x_review.py` |
+| Crop size assumed by the policies (post hoc) | Replay | written by the script | `scripts/x_crop_size.py` |
 | E1, device measurements | devices | `cave_analysis schedules e1p1 … e1local` | `report e1` |
 | E6, closed loop and simulator fidelity | devices + Replay | `schedules e6`, `validate-config` | `report e6`, `scripts/v2_e6_queue.py` |
 | E7, decision overhead | devices, Mac | any E6 session; `cave-replay decide-beliefs`, `bench-decide` | `report e7` |

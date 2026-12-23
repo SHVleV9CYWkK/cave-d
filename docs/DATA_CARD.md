@@ -37,11 +37,12 @@ clusters (an identity within a time block); a quarter have an absent target.
 | Evidence Banks | `wildtrack/bank_<model>.jsonl`: yes/no answers and P(yes) of 8 vision-language models on the top-4 crops of every camera (Qwen3-VL 2B/4B/8B on all splits, 62 220 each; LFM2.5-VL 1.6B/3B and FastVLM 0.5B/1.5B on dev and test, 26 213 each; FastVLM-7B on test plus part of dev, 16 543) | 125 MB |
 | Text baseline | `wildtrack/descriptions_{2,4,8}.jsonl` (4 678 crop descriptions each) and `synth_{2,4,8}.jsonl` (600 synthesised answers each) | 3 MB |
 | Observation models and replay banks | `wildtrack/obs_model.json`, `replay_bank.jsonl`, and the Track C versions for q ∈ {0, 0.5, 0.75, 0.9, 0.95, 0.99, 1} in `track_c/`; sensitivity versions in `track_c_m2/` and `sens/` | 40 MB |
+| Inputs of X3 and X4 | `wildtrack/x3_attr/`, `wildtrack/x4_rates/`: observation model and replay bank per judge (exploratory) | 26 MB |
 | Scale-out worlds | `wildtrack/scale/world_n{5,6,7}.json` | < 0.1 MB |
 | Device profiles | `profiles/cost_init.json`, `testbed.json`, `kappa.json` (fitted on E1), `profiles/sens/`, `profiles_fastvlm/` | 0.5 MB |
 | Device logs | `runs/`: 28 E1 sessions and 24 E6 sessions, one JSONL log per device plus parsed tables | 176 MB |
-| Summaries | `results/`: every table and figure of the paper, the E1, E6 and E7 reports, the simulated E6 sessions, run logs | 21 MB |
-| Replay results | `archives/replay_results/*.tar.zst`: the 46 simulator runs (one row per query and λ, one per ask, one per device); 23 GB uncompressed | 1.2 GB |
+| Summaries | `results/`: every table and figure of the paper, the exploratory analyses (`x_report/`), the E1, E6 and E7 reports, the simulated E6 sessions, run logs | 21 MB |
+| Replay results | `archives/replay_results/*.tar.zst`: the 104 simulator runs (one row per query and λ, one per ask, one per device; X3 to X6 without the rows per ask); 26 GB uncompressed | 1.3 GB |
 | Checksums | `wildtrack/checksums/`: SHA-256 of the 3 214 WildTrack files used and of all 41 499 crops; `SHA256SUMS` for every released file | 4 MB |
 
 **What it does not contain.** No WildTrack or MultiviewX pixels (no frames, crops or annotation contact

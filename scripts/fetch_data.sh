@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Downloads the released CAVE-D data into data/ and verifies every file against SHA256SUMS.
 #
-#   scripts/fetch_data.sh            # everything (≈ 1.5 GB, of which 1.1 GB are Replay result archives)
+#   scripts/fetch_data.sh            # everything (≈ 1.7 GB, of which 1.3 GB are Replay result archives)
 #   scripts/fetch_data.sh --no-archives   # inputs, logs and summaries only (≈ 0.4 GB)
 #
 # Dataset: https://huggingface.co/datasets/Huey-Bai/cave-d (override with HF_REPO=<id> for a mirror).

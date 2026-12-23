@@ -67,12 +67,9 @@ $PY scripts/v2_x1_threshold.py --out $O/v2_x1 --judges $O/v2_judges/judges.json 
 
 step "exploratory analyses X3-X7 and facts quoted in the paper"
 $PY scripts/x_report.py x7 --runs $R --out $O/x_report
-if [[ -d $R/x6_state_trackC ]]; then
-  $PY scripts/x_report.py x3 x4 x5 x6 --runs $R --out $O/x_report
-else
-  echo "X3-X6: no runs in $R (not in this data release); scripts/run_paper_replay.sh creates them"
-fi
-for s in x_facts x_dev_test x_retrieval; do $PY scripts/$s.py $O/x_report > /dev/null; done
+$PY scripts/x_report.py x3 x4 x5 x6 --runs $R --out $O/x_report
+for s in x_facts x_dev_test x_retrieval x_fusion; do $PY scripts/$s.py $O/x_report > /dev/null; done
+$PY scripts/x_review.py --runs $R --out $O/x_report > /dev/null
 
 step "device experiments: E1, E6, E7"
 $CA report e1 --sessions data/runs/*-E1-* --out $O/e1
